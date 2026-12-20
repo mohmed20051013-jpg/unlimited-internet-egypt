@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+:root {
+  --bg: #08121f;
+  --bg-deep: #050b14;
+  --surface: #0f2033;
+  --surface-2: #132741;
+  --line: rgba(167, 185, 204, 0.16);
+  --line-strong: rgba(167, 185, 204, 0.28);
+  --text: #f5f8fb;
+  --text-muted: #a7b9cc;
+  --text-faint: #7a8da3;
+  --teal: #14b8a6;
+  --teal-bright: #2dd4bf;
+  --gold: #c9a54a;
+  --focus: #2dd4bf;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg-deep);
+  -webkit-text-size-adjust: 100%;
+  /* No global smooth scrolling: it made every programmatic scroll (including scroll-into-view
+     during automated tests) animate, which kept elements "moving" and could delay focus targets. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 620px at 88% -12%, rgba(20, 184, 166, 0.13), transparent 62%),
+    radial-gradient(820px 520px at 4% 4%, rgba(20, 184, 166, 0.05), transparent 58%),
+    linear-gradient(180deg, #08121f 0%, #071120 55%, #050b14 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+/* Numbers stay Latin and tabular so columns line up in RTL text. */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+::selection { background: rgba(45, 212, 191, 0.28); }
+
+/* One visible focus treatment everywhere, keyboard-only. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout primitives                                                   */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-12 sm:py-16;
+  }
+
+  .card {
+    @apply rounded-2xl border border-subtle bg-navy-850/80 shadow-card backdrop-blur-sm;
+  }
+
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-teal-300;
+  }
+
+  .h1 {
+    @apply font-display text-[1.85rem] font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl lg:text-5xl lg:leading-[1.15];
+  }
+
+  .h2 {
+    @apply font-display text-xl font-bold leading-snug text-ink sm:text-2xl;
+  }
+
+  .h3 {
+    @apply font-display text-lg font-semibold leading-snug text-ink;
+  }
+
+  .lead {
+    @apply text-base leading-8 text-ink-muted sm:text-lg sm:leading-9;
+  }
+
+  .muted { @apply text-ink-muted; }
+  .faint { @apply text-ink-faint; }
+
+  /* Buttons ---------------------------------------------------------- */
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45;
+    min-height: 44px;
+  }
+
+  .btn-primary {
+    @apply btn bg-teal-500 text-navy-950 hover:bg-teal-400 active:bg-teal-600;
+  }
+
+  .btn-secondary {
+    @apply btn border border-strong bg-navy-800/60 text-ink hover:border-teal-500/60 hover:bg-navy-700/70;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-muted hover:bg-white/5 hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply btn border border-danger-border bg-danger-bg text-danger hover:bg-danger/20;
+  }
+
+  .btn-sm { @apply px-3.5 text-[13px]; min-height: 38px; }
+
+  .btn-link {
+    @apply inline-flex items-center gap-1.5 font-semibold text-teal-300 underline decoration-teal-500/40 underline-offset-4 hover:text-teal-200 hover:decoration-teal-300;
+  }
+
+  /* Forms ------------------------------------------------------------ */
+  .field {
+    @apply w-full rounded-xl border border-strong bg-navy-900/70 px-4 py-3 text-[15px] text-ink placeholder:text-ink-faint transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/35;
+    min-height: 48px;
+  }
+
+  .field-invalid {
+    @apply border-danger-border focus:border-danger focus:ring-danger/25;
+  }
+
+  .label {
+    @apply mb-2 flex items-center gap-1.5 text-sm font-medium text-ink;
+  }
+
+  .hint { @apply mt-2 text-[13px] leading-6 text-ink-faint; }
+
+  .error-text { @apply mt-2 flex items-start gap-1.5 text-[13px] font-medium leading-6 text-danger; }
+
+  /* Choice cards (radio) --------------------------------------------- */
+  .choice {
+    @apply relative flex cursor-pointer items-start gap-3 rounded-xl border border-subtle bg-navy-900/50 p-3.5 text-sm leading-6 text-ink transition-colors hover:border-strong hover:bg-navy-800/60;
+    min-height: 48px;
+  }
+
+  .choice[data-checked="true"] {
+    @apply border-teal-500/70 bg-teal-500/10 text-ink;
+  }
+
+  .choice-input {
+    @apply mt-1 h-4 w-4 shrink-0 cursor-pointer accent-teal-500;
+  }
+
+  /* Badges ----------------------------------------------------------- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-5;
+  }
+
+  .badge-neutral { @apply badge border-subtle bg-white/5 text-ink-muted; }
+  .badge-teal { @apply badge border-teal-500/30 bg-teal-500/10 text-teal-200; }
+  .badge-gold { @apply badge border-gold/40 bg-gold/10 text-gold-light; }
+  .badge-warn { @apply badge border-warn-border bg-warn-bg text-warn; }
+  .badge-danger { @apply badge border-danger-border bg-danger-bg text-danger; }
+  .badge-success { @apply badge border-success-border bg-success-bg text-success; }
+
+  /* Data ------------------------------------------------------------- */
+  .table-wrap { @apply w-full max-w-full overflow-x-auto; }
+
+  .data-table { @apply w-full min-w-[640px] border-collapse text-sm; }
+  .data-table th {
+    @apply whitespace-nowrap border-b border-subtle px-3 py-2.5 text-start text-xs font-semibold uppercase tracking-wide text-ink-faint;
+  }
+  .data-table td { @apply border-b border-subtle/60 px-3 py-3 align-middle text-ink; }
+  .data-table tbody tr:hover { @apply bg-white/[0.03]; }
+
+  .kpi { @apply card card-pad flex flex-col gap-1; }
+  .kpi-value { @apply tnum font-display text-[1.75rem] font-bold leading-tight text-ink; }
+  .kpi-label { @apply text-[13px] font-medium text-ink-muted; }
+  .kpi-note { @apply text-2xs leading-5 text-ink-faint; }
+
+  .divider { @apply h-px w-full bg-white/10; }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-teal-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy-950;
+  }
+
+  .prose-ar :where(h2) { @apply mb-2 mt-8 font-display text-lg font-semibold text-ink; }
+  .prose-ar :where(h3) { @apply mb-1 mt-5 text-base font-semibold text-ink; }
+  .prose-ar :where(p) { @apply mb-3 leading-8 text-ink-muted; }
+  .prose-ar :where(ul) { @apply mb-4 list-disc space-y-1.5 pe-6 text-ink-muted; }
+  .prose-ar :where(li) { @apply leading-7; }
+  .prose-ar :where(a) { @apply text-teal-300 underline underline-offset-4 hover:text-teal-200; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Share-card preview shrinks to the phone width instead of forcing the hero grid wider.
+   zoom (not transform) so the layout box shrinks too and no gap is left behind. */
+@media (max-width: 359px) { .card-preview { zoom: 0.78; } }
+@media (min-width: 360px) and (max-width: 400px) { .card-preview { zoom: 0.88; } }
+
+/* Map labels are readable at desktop width only; on phones the tap-to-open panel carries the name. */
+.map-label { display: none; }
+@media (min-width: 640px) { .map-label { display: block; } }
+
+/* Hidden from people and assistive tech, but still submitted by the browser. */
+.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+@media print {
+  header, footer, nav, .print\:hidden { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; }
+}

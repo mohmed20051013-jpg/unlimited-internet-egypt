@@ -1,0 +1,85 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "@/lib/client/api";
+
+export const telegramConfigured = () => !!process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
+export const telegramIsRequired = () => process.env.NEXT_PUBLIC_REQUIRE_TELEGRAM_LOGIN === "true" && telegramConfigured();
+
+type Status = { connected: boolean; available: boolean; displayName: string | null };
+
+export function useTelegramStatus() {
+  const [status, setStatus] = useState<Status | null>(null);
+  const refresh = useCallback(async () => {
+    const r = await apiFetch<Status>("/api/telegram/status");
+    if (r.ok) setStatus(r.data);
+    else setStatus({ connected: false, available: false, displayName: null });
+  }, []);
+  useEffect(() => {
+    if (telegramConfigured()) void refresh();
+    else setStatus({ connected: false, available: false, displayName: null });
+  }, [refresh]);
+  return { status, refresh };
+}
+
+/**
+ * Telegram login through Telegram's own redirect flow (no third-party script on our pages, so the
+ * strict CSP stays intact). The server verifies the signature and keeps only a short-lived
+ * binding; the page learns the result from /api/telegram/status.
+ */
+export function TelegramLogin({ onStatus }: { onStatus?: (connected: boolean) => void }) {
+  const { status, refresh } = useTelegramStatus();
+
+  useEffect(() => {
+    if (status) onStatus?.(status.connected);
+  }, [status, onStatus]);
+
+  if (!telegramConfigured() || !status?.available) return null;
+
+  if (status.connected) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-500/30 bg-teal-500/10 px-3.5 py-2.5">
+        <p className="flex items-center gap-2 text-[13px] text-teal-200">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.9 12.9 2.4 11.5c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1.1z" />
+          </svg>
+          متصل بتيليجرام: <span className="font-semibold">{status.displayName ?? "حسابك"}</span>
+        </p>
+        <a className="btn-ghost btn-sm !min-h-8 !px-2.5" href="/api/telegram/logout">
+          فصل الحساب
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[13px] text-ink-muted">
+          {telegramIsRequired() ? "المشاركة تتطلب حساب تيليجرام:" : "تسجيل الدخول بتيليجرام (اختياري، يزيد مستوى التوثيق):"}
+        </span>
+        <a href="/api/telegram/start" className="btn-secondary btn-sm" onClick={() => setTimeout(() => void refresh(), 1500)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.9 12.9 2.4 11.5c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1.1z" />
+          </svg>
+          الدخول بتيليجرام
+        </a>
+      </div>
+      <p className="text-[11px] leading-5 text-ink-faint">
+        سيتم فتح صفحة تيليجرام الرسمية ثم العودة إلى هنا. لا نحتفظ باسمك أو رقمك — معرّف الحساب فقط لمنع التصويت مرتين.
+      </p>
+    </div>
+  );
+}
+
+/** Small header indicator. Fetches once per page load and only when Telegram is configured. */
+export function TelegramHeaderBadge() {
+  const { status } = useTelegramStatus();
+  if (!status?.connected) return null;
+  return (
+    <span className="badge-teal hidden sm:inline-flex" title="متصل بتيليجرام">
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      تيليجرام
+    </span>
+  );
+}

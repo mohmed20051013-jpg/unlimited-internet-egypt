@@ -1,0 +1,46 @@
+name: ci
+on:
+  push: { branches: [main, staging] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: uie, POSTGRES_PASSWORD: ci, POSTGRES_DB: uie }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U uie" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://uie:ci@localhost:5432/uie?schema=public
+      DIRECT_URL: postgresql://uie:ci@localhost:5432/uie?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      DEDUPE_HMAC_SECRET: ci-dedupe-secret-0123456789
+      IP_HMAC_SECRET: ci-ip-secret-0123456789
+      PHONE_HMAC_SECRET: ci-phone-secret-0123456789
+      FORM_SIGNING_SECRET: ci-form-secret-0123456789
+      ADMIN_TOTP_ENC_KEY: "0000000000000000000000000000000000000000000000000000000000000001"
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run db:migrate:dev -- --name ci_init --skip-seed
+      - run: npm run db:constraints && npm run db:seed
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  deploy-staging:
+    if: github.ref == 'refs/heads/staging'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Plug in your host's deploy step here (Vercel/Fly/Render/Docker registry). Production deploys require manual approval via a protected environment."

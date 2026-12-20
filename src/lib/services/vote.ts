@@ -1,0 +1,116 @@
+import { Prisma } from "@prisma/client";
+import { prisma } from "../db/prisma";
+import { env } from "../env";
+import { CONSENT_VERSION } from "../constants";
+import { evaluateRisk } from "../security/risk";
+import { hmacHex, randomToken } from "../security/tokens";
+import type { VoteInput } from "../validation/vote";
+import type { Flags } from "../cache/flags";
+
+export type VoteOutcome =
+  | { kind: "created" | "replayed" | "duplicate"; token: string; serial: number; status: string }
+  | { kind: "invalid_reference" };
+
+type Ctx = {
+  participantToken: string;
+  fillMs: number | null;
+  idempotencyKey: string;
+  flags: Flags;
+  /** Telegram user id, already verified and bound by the route. */
+  telegramId?: string | null;
+};
+
+type ExistingCard = { token: string; serial: number; status: string };
+
+async function existingByIdempotency(key: string): Promise<ExistingCard | null> {
+  const v = await prisma.vote.findUnique({ where: { idempotencyKey: key }, include: { card: true } });
+  return v?.card ? { token: v.card.publicToken, serial: v.serial, status: v.status } : null;
+}
+
+async function existingByTelegram(telegramId: string): Promise<ExistingCard | null> {
+  const v = await prisma.vote.findUnique({ where: { telegramId }, include: { card: true } });
+  return v?.card ? { token: v.card.publicToken, serial: v.serial, status: v.status } : null;
+}
+
+async function existingByParticipant(participantId: string): Promise<ExistingCard | null> {
+  const v = await prisma.vote.findFirst({ where: { participantId, status: { not: "REJECTED" } }, include: { card: true } });
+  return v?.card ? { token: v.card.publicToken, serial: v.serial, status: v.status } : null;
+}
+
+/**
+ * Hot path. Deliberately light: 1 lookup + 1 transaction + 1 update. No aggregation here (stats are computed by the worker/cache).
+ * Anti-duplicate: HMAC(device token) → AnonymousParticipant (unique) + partial unique index on votes(participant_id) WHERE status<>'REJECTED'.
+ */
+export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcome> {
+  const replay = await existingByIdempotency(ctx.idempotencyKey);
+  if (replay) return { kind: "replayed", ...replay };
+
+  // One participation per Telegram account, independent of the browser cookie.
+  if (ctx.telegramId) {
+    const viaTelegram = await existingByTelegram(ctx.telegramId);
+    if (viaTelegram) return { kind: "duplicate", ...viaTelegram };
+  }
+
+  const dedupeHash = hmacHex(env().DEDUPE_HMAC_SECRET, ctx.participantToken);
+  const risk = evaluateRisk({
+    honeypotFilled: !!input.website && input.website.trim() !== "",
+    fillMs: ctx.fillMs,
+    displayName: input.displayName,
+    quarantineMode: ctx.flags.quarantine
+  });
+  const name = input.displayName?.trim() || null;
+
+  // Everything that can be done outside a write transaction is done outside it: holding a
+  // transaction open while another request waits on the same participant row is what made
+  // concurrent double-submits fail with "Unable to start a transaction in the given time".
+  const [gov, cat] = await Promise.all([
+    prisma.governorate.findUnique({ where: { slug: input.governorate } }),
+    prisma.category.findUnique({ where: { slug: input.category } })
+  ]);
+  if (!gov?.active || !cat?.active) return { kind: "invalid_reference" };
+
+  // Single statement (INSERT ... ON CONFLICT): no long lock on the participant row.
+  const participant = await prisma.anonymousParticipant.upsert({ where: { dedupeHash }, create: { dedupeHash }, update: {} });
+  const already = await existingByParticipant(participant.id);
+  if (already) return { kind: "duplicate", ...already };
+
+  try {
+    const vote = await prisma.vote.create({
+      data: {
+        participantId: participant.id,
+        governorateId: gov.id,
+        categoryId: cat.id,
+        problem: input.problem,
+        renewals: input.renewals,
+        stance: input.stance,
+        displayName: name,
+        showNameInGallery: name ? input.showNameInGallery : false,
+        consentVersion: CONSENT_VERSION,
+        status: "RECEIVED",
+        riskScore: risk.score,
+        riskFlags: risk.flags,
+        idempotencyKey: ctx.idempotencyKey,
+        telegramId: ctx.telegramId ?? null,
+        card: { create: { publicToken: randomToken(24) } },
+        verifications: { create: { method: "TURNSTILE", result: "PASSED" } }
+      },
+      include: { card: true }
+    });
+
+    // Stage 2: automated decision. If the process dies before this line, workers/analytics sweeps stale RECEIVED rows.
+    const final = await prisma.vote.update({ where: { id: vote.id }, data: { status: risk.status } });
+    return { kind: "created", token: vote.card!.publicToken, serial: final.serial, status: final.status };
+  } catch (err) {
+    // Unique violation (same participant, same idempotency key, or same phone) or a write
+    // conflict/timeout: re-read and hand back the card that already exists instead of a 500.
+    const retryable = err instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2028", "P2034"].includes(err.code);
+    if (retryable) {
+      const again =
+        (await existingByIdempotency(ctx.idempotencyKey)) ??
+        (ctx.telegramId ? await existingByTelegram(ctx.telegramId) : null) ??
+        (await existingByParticipant(participant.id));
+      if (again) return { kind: "duplicate", ...again };
+    }
+    throw err;
+  }
+}

@@ -1,0 +1,44 @@
+# Local development stack. NOT a production topology (see docs/DEPLOYMENT.md).
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: uie, POSTGRES_PASSWORD: uie_dev_password, POSTGRES_DB: uie }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U uie"], interval: 5s, retries: 10 }
+
+  redis:
+    image: redis:7-alpine
+
+  # Upstash-compatible REST gateway so the same Upstash client code runs locally
+  redis-rest:
+    image: hiett/serverless-redis-http:latest
+    environment: { SRH_MODE: env, SRH_TOKEN: dev_token, SRH_CONNECTION_STRING: "redis://redis:6379" }
+    ports: ["8079:80"]
+    depends_on: [redis]
+
+  app:
+    build: { context: ., target: tools }
+    command: sh -c "npx prisma migrate deploy && npm run db:constraints && npm run db:seed && npm run dev"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://uie:uie_dev_password@db:5432/uie?schema=public
+      DIRECT_URL: postgresql://uie:uie_dev_password@db:5432/uie?schema=public
+      UPSTASH_REDIS_REST_URL: http://redis-rest:80
+      UPSTASH_REDIS_REST_TOKEN: dev_token
+    ports: ["3000:3000"]
+    volumes: [".:/app", "/app/node_modules", "/app/.next"]
+    depends_on: { db: { condition: service_healthy }, redis-rest: { condition: service_started } }
+
+  worker:
+    build: { context: ., target: tools }
+    command: npm run worker:analytics
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://uie:uie_dev_password@db:5432/uie?schema=public
+      DIRECT_URL: postgresql://uie:uie_dev_password@db:5432/uie?schema=public
+      UPSTASH_REDIS_REST_URL: http://redis-rest:80
+      UPSTASH_REDIS_REST_TOKEN: dev_token
+    depends_on: [app]
+
+volumes: { pgdata: {} }
