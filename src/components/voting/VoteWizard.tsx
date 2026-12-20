@@ -103,7 +103,12 @@ export function VoteWizard({ governorates, categories }: Props) {
       if (!raw) return;
       const d = JSON.parse(raw) as Partial<Draft>;
       const hasAny = !!(d.governorate || d.category || d.problem || d.renewals || d.stance);
-      if (hasAny) setDraft(d as Draft);
+      if (hasAny) {
+        setDraft(d as Draft);
+        // Coming back from Telegram (or reloading) must not restart the wizard: resume on the
+        // furthest step the saved answers already satisfy.
+        if (d.governorate && d.category) setStep(d.problem && d.renewals && d.stance ? 2 : 1);
+      }
     } catch {
       /* a corrupt draft is simply ignored */
     }

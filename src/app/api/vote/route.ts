@@ -3,6 +3,8 @@ import { env, telegramRequired } from "@/lib/env";
 import { readTelegramBinding } from "@/lib/telegram";
 import { isOutsideEgypt, requestCountry } from "@/lib/country";
 import { PHONE_COOKIE, readPhoneBinding } from "@/lib/phone-binding";
+import { TELEGRAM_NAME_COOKIE } from "@/lib/telegram";
+import { cookies } from "next/headers";
 import { getFlags } from "@/lib/cache/flags";
 import { apiError, assertSameOrigin, getClientIp, ipHash, json, limitOr429, readJson } from "@/lib/security/request";
 import { PARTICIPANT_TOKEN_RE, readStamp } from "@/lib/security/tokens";
@@ -82,7 +84,14 @@ export async function POST(req: Request) {
     const stamp = readStamp(env().FORM_SIGNING_SECRET, cookie(req, "uim_form"));
     const fillMs = stamp === null ? null : Date.now() - stamp;
 
-    const outcome = await createVote(parsed.data, { participantToken: pid, fillMs, idempotencyKey, flags, telegramId, phoneHash });
+    // A Telegram-verified visitor is printed under their Telegram name; the typed name is the fallback.
+    let formData = parsed.data;
+    if (telegramId) {
+      const rawName = (await cookies()).get(TELEGRAM_NAME_COOKIE)?.value;
+      const tgName = rawName ? decodeURIComponent(rawName).trim().slice(0, 40) : "";
+      if (tgName) formData = { ...parsed.data, displayName: tgName };
+    }
+    const outcome = await createVote(formData, { participantToken: pid, fillMs, idempotencyKey, flags, telegramId, phoneHash });
 
     if (outcome.kind === "invalid_reference") return apiError("invalid_reference", "المحافظة أو الفئة غير متاحة", 400);
     if (outcome.kind === "phone_used") return apiError("phone_used", "هذا الرقم مستخدم في مشاركة أخرى. كل رقم مصري يُحتسب مرة واحدة.", 409);

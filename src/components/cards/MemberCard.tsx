@@ -109,18 +109,20 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
           )}
           <span>{label("الحالة:")}{p.stanceText}</span>
         </div>
-        {p.telegramVerified && (
+        {p.telegramVerified ? (
           <div style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 4, padding: "2px 8px", borderRadius: 999, background: "rgba(45,212,191,0.14)", border: "1px solid rgba(45,212,191,0.4)" }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill={TEAL} aria-hidden="true">
               <path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.9 12.9 2.4 11.5c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1.1z" />
             </svg>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: TEAL }}>موثّق بتيليجرام</span>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: TEAL }}>موثّقة عبر تيليجرام</span>
           </div>
-        )}
-        {!verified && p.status !== "SAMPLE" && (
-          <div style={{ fontSize: 13, color: "rgba(245,248,251,.6)", lineHeight: 1.5, marginTop: 2 }}>
-            {p.status === "UNDER_REVIEW" ? "المشاركة قيد المراجعة" : p.status === "REJECTED" ? "غير محتسبة" : "اجتازت التحقق الآلي · غير موثقة برقم هاتف"}
-          </div>
+        ) : (
+          !verified &&
+          p.status !== "SAMPLE" && (
+            <div style={{ fontSize: 13, color: "rgba(245,248,251,.6)", lineHeight: 1.5, marginTop: 2 }}>
+              {p.status === "UNDER_REVIEW" ? "المشاركة قيد المراجعة" : p.status === "REJECTED" ? "غير محتسبة" : "مشاركة مسجّلة · غير موثّقة"}
+            </div>
+          )
         )}
       </div>
 
