@@ -56,8 +56,11 @@ export function ActionDialog({
       setError(`السبب مطلوب (${reason.minLength} أحرف على الأقل).`);
       return;
     }
-    if (totp && code.length !== 6) {
-      setError("أدخل رمز المصادقة الثنائية كاملاً (6 أرقام).");
+    // A Telegram-linked admin confirms by signing in with Telegram instead of typing a code, so an
+    // empty code is allowed to reach the server: it answers either "reauth_required" (Telegram) or
+    // "أدخل رمز المصادقة الثنائية" for an admin who uses TOTP.
+    if (totp && code.length > 0 && code.length !== 6) {
+      setError("رمز المصادقة الثنائية ستة أرقام، أو اتركه فارغاً للتأكيد بتليجرام.");
       return;
     }
     setBusy(true);
@@ -104,7 +107,12 @@ export function ActionDialog({
             <p id={`${reasonId}-hint`} className="hint">سبب داخلي لا يُعرض للعامة. {text.trim().length}/300</p>
           </div>
         )}
-        {totp && <TotpInput label="رمز المصادقة الثنائية الحالي" value={code} onChange={setCode} onComplete={() => undefined} autoFocus={!reason} />}
+        {totp && (
+          <div className="space-y-1">
+            <TotpInput label="رمز المصادقة الثنائية (اختياري لحساب تيليجرام)" value={code} onChange={setCode} onComplete={() => undefined} autoFocus={!reason} />
+            <p className="hint">لو داخل بحساب تيليجرام، سيب الحقل فاضي واضغط التأكيد — هيطلب منك تأكيد بتليجرام وتكمّل العملية تلقائياً.</p>
+          </div>
+        )}
         {error && <StatusMessage tone="error">{error}</StatusMessage>}
       </div>
     </Modal>
