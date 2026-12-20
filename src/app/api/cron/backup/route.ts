@@ -136,6 +136,7 @@ export async function GET(req: Request) {
   const list = u.searchParams.get("list");
   const key = u.searchParams.get("key");
   const status = u.searchParams.get("status");
+  const del = u.searchParams.get("delete");
 
   try {
     if (status) {
@@ -157,6 +158,20 @@ export async function GET(req: Request) {
         return new NextResponse(json, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
       return NextResponse.json({ ok: true, manifest });
+    }
+    if (del) {
+      // Removing a snapshot (its manifest and every part) and dropping it from the index.
+      if (!del.startsWith(PREFIX) || !del.endsWith(":manifest")) return NextResponse.json({ ok: false, code: "bad_key" }, { status: 400 });
+      const [rawManifest, rawIndex] = await rest([["GET", del], ["GET", INDEX_KEY]]);
+      const cmds: (string | number)[][] = [["DEL", del]];
+      if (typeof rawManifest === "string") {
+        const old = JSON.parse(rawManifest) as { partKeys?: string[] };
+        for (const k of old.partKeys ?? []) cmds.push(["DEL", k]);
+      }
+      const index: string[] = typeof rawIndex === "string" ? JSON.parse(rawIndex) : [];
+      cmds.push(["SET", INDEX_KEY, JSON.stringify(index.filter((k) => k !== del))]);
+      await rest(cmds);
+      return NextResponse.json({ ok: true, deleted: del, parts: typeof rawManifest === "string" ? (JSON.parse(rawManifest) as { parts?: number }).parts ?? 0 : 0 });
     }
     const result = await runBackup();
     return NextResponse.json({ ok: true, ...result });
