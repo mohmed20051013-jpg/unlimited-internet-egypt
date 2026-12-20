@@ -3,6 +3,8 @@ import { z } from "zod";
 import { env, telegramEnabled } from "@/lib/env";
 import { apiError, assertSameOrigin, ipHash, json, limitOr429, readJson } from "@/lib/security/request";
 import { signTelegramBinding, verifyTelegramAuth } from "@/lib/telegram";
+import { ADMIN_COOKIE, adminCookieOptions } from "@/lib/auth/admin-session";
+import { grantTelegramAdmin } from "@/lib/auth/telegram-admin";
 import { logSecurityEvent } from "@/lib/security/events";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +50,10 @@ export async function POST(req: Request) {
 
   const binding = signTelegramBinding(env().FORM_SIGNING_SECRET, check.id);
   await logSecurityEvent({ type: "TELEGRAM_AUTH_OK", severity: "INFO", ipHash: ipHash(req), path: "/api/telegram/verify" });
+  // Owner access: an id listed in ADMIN_TELEGRAM_IDS also gets a dashboard session.
+  const granted = await grantTelegramAdmin(check.id, ipHash(req));
   // Only the display name leaves the server; the id itself stays inside the signed binding.
-  return json({ ok: true, binding, displayName: check.displayName });
+  const res = json({ ok: true, binding, displayName: check.displayName, admin: !!granted });
+  if (granted) res.cookies.set(ADMIN_COOKIE, granted.token, adminCookieOptions(granted.maxAgeSec));
+  return res;
 }

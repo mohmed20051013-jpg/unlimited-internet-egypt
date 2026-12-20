@@ -27,7 +27,9 @@ const schema = z.object({
   /** true → a participation is accepted only with a verified Telegram account. */
   REQUIRE_TELEGRAM_LOGIN: z.enum(["true", "false"]).default("false"),
   /** Secret Telegram sends back on every webhook call (set with setWebhook). */
-  TELEGRAM_WEBHOOK_SECRET: z.string().optional().or(z.literal(""))
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional().or(z.literal("")),
+  /** Comma-separated Telegram user ids that get an admin dashboard session after Telegram login. */
+  ADMIN_TELEGRAM_IDS: z.string().optional().or(z.literal(""))
 });
 
 export type Env = z.infer<typeof schema>;
