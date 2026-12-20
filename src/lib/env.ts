@@ -1,3 +1,4 @@
+import "./redis-env";
 import { z } from "zod";
 
 const hex64 = z.string().regex(/^[0-9a-f]{64}$/i, "must be 64 hex chars (openssl rand -hex 32)");

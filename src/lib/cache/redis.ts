@@ -1,3 +1,4 @@
+import "../redis-env";
 import type { CounterStore } from "../security/ratelimit-core.ts";
 
 type Cmd = (string | number)[];
