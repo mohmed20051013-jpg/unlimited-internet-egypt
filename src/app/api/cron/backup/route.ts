@@ -1,3 +1,4 @@
+import "@/lib/redis-env";
 import { NextResponse } from "next/server";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { prisma } from "@/lib/db/prisma";
