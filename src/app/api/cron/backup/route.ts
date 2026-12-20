@@ -161,7 +161,7 @@ export async function GET(req: Request) {
     }
     if (del) {
       // Removing a snapshot (its manifest and every part) and dropping it from the index.
-      if (!del.startsWith(PREFIX) || !del.endsWith(":manifest")) return NextResponse.json({ ok: false, code: "bad_key" }, { status: 400 });
+      if (!del.startsWith(PREFIX)) return NextResponse.json({ ok: false, code: "bad_key" }, { status: 400 });
       const [rawManifest, rawIndex] = await rest([["GET", del], ["GET", INDEX_KEY]]);
       const cmds: (string | number)[][] = [["DEL", del]];
       if (typeof rawManifest === "string") {
