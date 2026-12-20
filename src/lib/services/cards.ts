@@ -13,6 +13,7 @@ export type CardData = {
   createdAt: Date;
   showName: boolean;
   telegramVerified: boolean;
+  sharedAt: Date | null;
 };
 
 export async function getCardByToken(token: string): Promise<CardData | null> {
@@ -32,7 +33,8 @@ export async function getCardByToken(token: string): Promise<CardData | null> {
     stance: v.stance,
     createdAt: v.createdAt,
     showName: v.showNameInGallery,
-    telegramVerified: !!v.telegramId
+    telegramVerified: !!v.telegramId,
+    sharedAt: v.sharedAt
   };
 }
 

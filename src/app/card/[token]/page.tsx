@@ -25,6 +25,7 @@ export default async function CardPage({ params }: { params: Promise<{ token: st
         shareUrl={verifyUrl(card.token)}
         canVerifyPhone={otpEnabled()}
         verified={card.status === "VERIFIED"}
+        shared={!!card.sharedAt}
         card={{ name: card.name || "مشاركة بدون اسم", governorate: card.governorateAr, serial: card.serial, stanceText: stanceLine(card.stance), status: card.status, dateText: date, qrDataUrl: qr, telegramVerified: card.telegramVerified }}
       />
     </section>

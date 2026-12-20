@@ -12,11 +12,11 @@ const universe = {
 };
 
 export const STATS_TTL_SEC = 10;
-type Cube = { cube: CubeRow[]; statuses: StatusCounts; at: string };
+type Cube = { cube: CubeRow[]; statuses: StatusCounts; telegram: { verified: number; unverified: number }; at: string };
 
 /** The only place that reads votes for statistics: 4 grouped queries, independent of traffic. */
 export async function computeCubeFromDb(): Promise<Cube> {
-  const [rows, statusRows, govs, cats] = await Promise.all([
+  const [rows, statusRows, govs, cats, tgVerified, tgUnverified] = await Promise.all([
     prisma.vote.groupBy({
       by: ["governorateId", "categoryId", "problem", "renewals", "stance"],
       where: { status: { in: COUNTED_STATUSES } },
@@ -24,7 +24,9 @@ export async function computeCubeFromDb(): Promise<Cube> {
     }),
     prisma.vote.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.governorate.findMany({ select: { id: true, slug: true } }),
-    prisma.category.findMany({ select: { id: true, slug: true } })
+    prisma.category.findMany({ select: { id: true, slug: true } }),
+    prisma.vote.count({ where: { status: { in: COUNTED_STATUSES }, telegramId: { not: null } } }),
+    prisma.vote.count({ where: { status: { in: COUNTED_STATUSES }, telegramId: null } })
   ]);
   const gSlug = new Map(govs.map((g) => [g.id, g.slug]));
   const cSlug = new Map(cats.map((c) => [c.id, c.slug]));
@@ -38,7 +40,7 @@ export async function computeCubeFromDb(): Promise<Cube> {
   }));
   const statuses: StatusCounts = { RECEIVED: 0, AUTO_VERIFIED: 0, VERIFIED: 0, UNDER_REVIEW: 0, REJECTED: 0 };
   for (const s of statusRows) statuses[s.status] = s._count._all;
-  return { cube, statuses, at: new Date().toISOString() };
+  return { cube, statuses, telegram: { verified: tgVerified, unverified: tgUnverified }, at: new Date().toISOString() };
 }
 
 /** Called by workers/analytics every 10 s: refresh cube, persist snapshot, warm cache. */
@@ -49,23 +51,23 @@ export async function refreshStatsSnapshot(): Promise<StatsPayload> {
     create: { key: "cube", payload: c as never },
     update: { payload: c as never, computedAt: new Date() }
   });
-  await cacheSet("uim:cube", c, 60);
-  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at));
+  await cacheSet("uim:cube2", c, 60);
+  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), undefined, c.telegram);
   await cacheSet("uim:stats:all", payload, 60);
   return payload;
 }
 
 async function getCube(): Promise<Cube> {
-  const cached = await cacheGet<Cube>("uim:cube");
+  const cached = await cacheGet<Cube>("uim:cube2");
   if (cached) return cached;
   const row = await prisma.aggregatedStatistic.findUnique({ where: { key: "cube" } });
   if (row && Date.now() - row.computedAt.getTime() < 120_000) {
     const c = row.payload as unknown as Cube;
-    await cacheSet("uim:cube", c, STATS_TTL_SEC);
+    await cacheSet("uim:cube2", c, STATS_TTL_SEC);
     return c;
   }
   const c = await computeCubeFromDb(); // fallback when no worker is running
-  await cacheSet("uim:cube", c, STATS_TTL_SEC);
+  await cacheSet("uim:cube2", c, STATS_TTL_SEC);
   return c;
 }
 
@@ -76,7 +78,7 @@ export async function getStats(scope: string = "all"): Promise<StatsPayload> {
   if (hit) return hit;
   const c = await getCube();
   const gov = scope === "all" ? undefined : scope;
-  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), gov);
+  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), gov, c.telegram);
   await cacheSet(key, payload, STATS_TTL_SEC);
   return payload;
 }

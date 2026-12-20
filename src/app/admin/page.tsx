@@ -26,8 +26,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const kpis: { label: string; value: string; note?: string }[] = [
     { label: "إجمالي الصفوف المسجّلة", value: fmt(stats.totals.all), note: "كل ما وصل، بما فيه المستبعد" },
     { label: "المشاركات المحتسبة", value: fmt(stats.totals.counted), note: "ما يظهر في الأرقام العامة" },
-    { label: "موثقة برقم هاتف", value: fmt(stats.totals.verified), note: "أقوى مستوى توثيق" },
-    { label: "اجتازت التحقق الآلي", value: fmt(stats.totals.autoVerified), note: "بدون توثيق هاتف" },
+    { label: "موثّقة عبر تيليجرام", value: fmt(stats.totals.telegramVerified), note: "من المشاركات المحتسبة" },
+    { label: "غير موثّقة (بدون تيليجرام)", value: fmt(stats.totals.telegramUnverified), note: "من المشاركات المحتسبة" },
     { label: "قيد المراجعة", value: fmt(stats.totals.underReview), note: "مستبعدة من الأرقام" },
     { label: "مرفوضة", value: fmt(stats.totals.rejected), note: "مستبعدة من الأرقام" }
   ];

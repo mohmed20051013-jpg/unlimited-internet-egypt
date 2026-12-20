@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Totals = { counted: number; verified: number };
+type Totals = { counted: number; telegramVerified: number };
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
 
@@ -18,7 +18,7 @@ export function LiveCounter({ initial, last24h }: { initial: Totals; last24h: nu
         if (!res.ok) throw new Error(String(res.status));
         const d = (await res.json()) as { totals?: Totals };
         if (alive && d.totals) {
-          setT({ counted: d.totals.counted, verified: d.totals.verified });
+          setT({ counted: d.totals.counted, telegramVerified: d.totals.telegramVerified });
           setStale(false);
         }
       } catch {
@@ -39,8 +39,8 @@ export function LiveCounter({ initial, last24h }: { initial: Totals; last24h: nu
         <p className="tnum font-display text-3xl font-bold leading-tight text-ink">{fmt(t.counted)}</p>
       </div>
       <div className="min-w-0 flex-1 border-s border-subtle ps-4 sm:ps-5">
-        <p className="text-xs text-ink-muted">موثقة برقم هاتف</p>
-        <p className="tnum font-display text-xl font-bold leading-tight text-teal-300">{fmt(t.verified)}</p>
+        <p className="text-xs text-ink-muted">موثّقة عبر تيليجرام</p>
+        <p className="tnum font-display text-xl font-bold leading-tight text-teal-300">{fmt(t.telegramVerified)}</p>
       </div>
       <p className="w-full basis-full text-[13px] text-ink-faint sm:w-auto sm:basis-auto sm:self-end">
         {stale ? "تعذر تحديث الأرقام الآن" : t.counted === 0 ? "بدأ جمع المشاركات حديثاً" : `آخر 24 ساعة: ${fmt(last24h)}`}

@@ -37,6 +37,10 @@ export type StatsPayload = {
     verified: number;
     underReview: number;
     rejected: number;
+    /** Counted rows whose participant signed in with Telegram. */
+    telegramVerified: number;
+    /** Counted rows with no Telegram account attached. */
+    telegramUnverified: number;
   };
   kpis: {
     avgRenewals: number | null;
@@ -82,7 +86,7 @@ export type KeyUniverse = {
  * Pure function: every number is derived from DB-grouped counts. Nothing is invented.
  * `cube` contains ONLY rows of counted statuses; `statuses` is the per-status breakdown.
  */
-export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: KeyUniverse, now: Date, governorate?: string): StatsPayload {
+export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: KeyUniverse, now: Date, governorate?: string, telegram: { verified: number; unverified: number } = { verified: 0, unverified: 0 }): StatsPayload {
   const rows = governorate ? cube.filter((r) => r.governorate === governorate) : cube;
   const total = rows.reduce((s, r) => s + r.count, 0);
 
@@ -100,7 +104,7 @@ export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: Ke
   const all = statuses.RECEIVED + statuses.AUTO_VERIFIED + statuses.VERIFIED + underReview + rejected;
 
   const totals = governorate
-    ? { all: total, counted: total, received: 0, autoVerified: 0, verified: 0, underReview: 0, rejected: 0 }
+    ? { all: total, counted: total, received: 0, autoVerified: 0, verified: 0, underReview: 0, rejected: 0, telegramVerified: 0, telegramUnverified: 0 }
     : {
         all,
         counted: total,
@@ -108,7 +112,9 @@ export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: Ke
         autoVerified: statuses.AUTO_VERIFIED,
         verified: statuses.VERIFIED,
         underReview,
-        rejected
+        rejected,
+        telegramVerified: telegram.verified,
+        telegramUnverified: telegram.unverified
       };
 
   return {

@@ -139,6 +139,10 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
     : "…";
 
   const sampleLine = `من ${fmtNum(s.sampleSize)} مشاركة محتسبة`;
+  /** Under ten counted rows a percentage is noise, not a finding: show the count instead of a big number. */
+  const smallSample = s.sampleSize < 10;
+  const pctValue = (pct: number | null) => (pct === null || smallSample ? "—" : `${fmtNum(pct, 1)}%`);
+  const pctNote = (extra?: string) => (smallSample ? `العينة صغيرة: ${fmtNum(s.sampleSize)} مشاركة${extra ? ` — ${extra}` : ""}` : `${sampleLine}${extra ? ` (${extra})` : ""}`);
 
   const tabs: TabDef[] = [
     {
@@ -150,13 +154,17 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi label="المشاركات المحتسبة" value={fmtNum(t.counted)} note="حجم العيّنة التي تُحسب منها كل نسبة" tone="accent" />
-            <Kpi label="موثقة برقم هاتف" value={fmtNum(t.verified)} note="أكملت رمز تحقق نصي" />
-            <Kpi label="اجتازت التحقق الآلي" value={fmtNum(t.autoVerified)} note="بدون توثيق هاتف" />
-            <Kpi label="متوسط مرات التجديد" value={fmtNum(s.kpis.avgRenewals, 2)} note={s.kpis.avgRenewalsIsLowerBound ? "حدّ أدنى: «5 أو أكثر» محسوبة 5" : "شهرياً"} />
+            <Kpi label="موثّقة عبر تيليجرام" value={fmtNum(t.telegramVerified)} note="من المشاركات المحتسبة" />
+            <Kpi label="غير موثّقة (بدون تيليجرام)" value={fmtNum(t.telegramUnverified)} note="من المشاركات المحتسبة" />
+            <Kpi
+              label="متوسط مرات التجديد"
+              value={smallSample || s.kpis.avgRenewals === null ? "—" : fmtNum(s.kpis.avgRenewals, 2)}
+              note={smallSample ? `العينة صغيرة: ${fmtNum(s.sampleSize)} مشاركة` : s.kpis.avgRenewalsIsLowerBound ? "حدّ أدنى: «5 أو أكثر» محسوبة 5" : "شهرياً، من الإجابات الفعلية"}
+            />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Kpi label="تأييد إلغاء الباقات المحدودة" value={s.kpis.supportPct === null ? "—" : `${fmtNum(s.kpis.supportPct, 1)}%`} note={sampleLine} />
-            <Kpi label={PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY} value={s.kpis.exhaustedEarlyPct === null ? "—" : `${fmtNum(s.kpis.exhaustedEarlyPct, 1)}%`} note={`${sampleLine} (اختاروها كأبرز مشكلة)`} />
+            <Kpi label="تأييد إلغاء الباقات المحدودة" value={pctValue(s.kpis.supportPct)} note={pctNote()} />
+            <Kpi label={PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY} value={pctValue(s.kpis.exhaustedEarlyPct)} note={pctNote("اختاروها كأبرز مشكلة")} />
           </div>
           {s.smallSample && (
             <div className="rounded-xl border border-warn-border bg-warn-bg px-4 py-3 text-[13px] leading-6 text-warn">
@@ -281,7 +289,7 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
               ))}
             </dl>
             <p className="mt-3 text-[12px] leading-6 text-ink-muted">
-              الأرقام المنشورة تُحسب من الصفوف التي حالتها «اجتازت التحقق الآلي» أو «موثقة برقم هاتف» أو «مستلمة بانتظار الفحص».
+              الأرقام المنشورة تُحسب من الصفوف التي حالتها «اجتازت التحقق الآلي» أو «موثّقة عبر تيليجرام» أو «مستلمة بانتظار الفحص».
               الصفوف قيد المراجعة والمرفوضة مستبعدة تماماً.
             </p>
           </Section>

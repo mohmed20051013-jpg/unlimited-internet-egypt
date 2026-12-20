@@ -63,7 +63,7 @@ export default async function Participations({
             <label htmlFor="status" className="mb-1 block text-[11px] text-ink-faint">الحالة</label>
             <select id="status" name="status" defaultValue={sp.status ?? ""} className="field !min-h-9 !w-auto !py-1 text-[13px]">
               <option value="">كل الحالات</option>
-              {(Object.keys(STATUS_LABELS) as StatusKey[]).map((k) => (
+              {(Object.keys(STATUS_LABELS) as StatusKey[]).filter((k) => k !== "VERIFIED").map((k) => (
                 <option key={k} value={k}>{STATUS_LABELS[k]}</option>
               ))}
             </select>

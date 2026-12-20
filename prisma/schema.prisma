@@ -124,6 +124,8 @@ model Vote {
   idempotencyKey    String              @unique @map("idempotency_key") @db.VarChar(64)
   /// Telegram user id, only when the participant signed in with Telegram. Unique: one participation per account.
   telegramId        String?             @unique @map("telegram_id") @db.VarChar(32)
+  /// When the participant first shared their card (WhatsApp/Telegram/X/Facebook/copy). Never cleared.
+  sharedAt          DateTime?           @map("shared_at")
   /// True when a +20 number was proven through the bot. The number itself is never stored.
   phoneVerified     Boolean             @default(false) @map("phone_verified")
   createdAt         DateTime            @default(now()) @map("created_at")

@@ -19,12 +19,12 @@ const FACTS = [
 ];
 
 export default async function Home() {
-  let totals = { counted: 0, verified: 0 };
+  let totals = { counted: 0, telegramVerified: 0 };
   let last24h = 0;
   let changePct: number | null = null;
   try {
     const [s, g] = await Promise.all([getStats("all"), getGrowth()]);
-    totals = { counted: s.totals.counted, verified: s.totals.verified };
+    totals = { counted: s.totals.counted, telegramVerified: s.totals.telegramVerified };
     last24h = g.last24h;
     changePct = g.changePct;
   } catch (e) {

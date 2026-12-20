@@ -5,12 +5,24 @@ import { MemberCard, type MemberCardProps } from "./MemberCard";
 import { PhoneVerify } from "./PhoneVerify";
 import { HASHTAG } from "@/lib/constants";
 
-type Props = { card: MemberCardProps; token: string; shareUrl: string; canVerifyPhone: boolean; verified: boolean };
+type Props = { card: MemberCardProps; token: string; shareUrl: string; canVerifyPhone: boolean; verified: boolean; shared: boolean };
 
-export function CardActions({ card, token, shareUrl, canVerifyPhone, verified }: Props) {
+export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, shared: sharedInitially }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [shared, setShared] = useState(sharedInitially);
+
+  /** Records the first share on the server so the button stays "shared" after a refresh or a new visit. */
+  async function markShared() {
+    if (shared) return;
+    setShared(true);
+    try {
+      await fetch(`/api/cards/${token}/shared`, { method: "POST", headers: { "x-requested-with": "uie" } });
+    } catch {
+      /* the local state still shows it; the server records it on the next share */
+    }
+  }
 
   async function render(scale: 2 | 3): Promise<string> {
     if (!ref.current) throw new Error("no node");
@@ -48,7 +60,12 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified }:
       const data: ShareData = { title: "إنترنت غير محدود في مصر", text: HASHTAG, url: shareUrl };
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ ...data, files: [file] });
       else if (navigator.share) await navigator.share(data);
-      else setMsg("المشاركة المباشرة غير مدعومة في هذا المتصفح. استخدم الأزرار أدناه.");
+      else {
+        setMsg("المشاركة المباشرة غير مدعومة في هذا المتصفح. استخدم الأزرار أدناه.");
+        return;
+      }
+      setMsg("تمت المشاركة بنجاح");
+      void markShared();
     } catch (e) {
       if ((e as DOMException).name !== "AbortError") setMsg("تعذرت المشاركة.");
     } finally {
@@ -60,6 +77,7 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified }:
     try {
       await navigator.clipboard.writeText(shareUrl);
       setMsg("تم نسخ الرابط");
+      void markShared();
     } catch {
       setMsg("تعذر النسخ. انسخ الرابط يدوياً: " + shareUrl);
     }
@@ -81,14 +99,36 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified }:
       <div className="flex flex-wrap justify-center gap-3">
         <button className="btn-primary" disabled={busy} onClick={() => download(3)}>تحميل PNG (3x)</button>
         <button className="btn-secondary" disabled={busy} onClick={() => download(2)}>تحميل PNG (2x)</button>
-        <button className="btn-secondary" disabled={busy} onClick={nativeShare}>مشاركة</button>
-        <button className="btn-secondary" onClick={copy}>نسخ رابط البطاقة</button>
+        <button className={`btn-secondary${shared ? " !border-teal-500/50 !text-teal-200" : ""}`} disabled={busy} onClick={nativeShare}>
+          {shared ? "تمت المشاركة ✓" : "مشاركة"}
+        </button>
+        <button className="btn-secondary" onClick={copy}>{shared ? "نسخ الرابط مرة أخرى" : "نسخ رابط البطاقة"}</button>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         {links.map((l) => (
-          <a key={l.name} className="btn-secondary" href={l.href} target="_blank" rel="noopener noreferrer">{l.name}</a>
+          <a
+            key={l.name}
+            className="btn-secondary"
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              void markShared();
+              setMsg(`تمت المشاركة بنجاح عبر ${l.name}`);
+            }}
+          >
+            {l.name}
+          </a>
         ))}
       </div>
+      {shared && (
+        <p className="inline-flex items-center gap-2 rounded-full border border-teal-500/40 bg-teal-500/10 px-3 py-1 text-[13px] font-semibold text-teal-200">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          تمت المشاركة بنجاح
+        </p>
+      )}
       <p role="status" className="min-h-6 text-sm text-teal-200">{msg}</p>
       <p className="max-w-md text-center text-xs text-ink-faint">مشاركة البطاقة تثبت صحة سجل المشاركة فقط، ولا تثبت هوية صاحبها.</p>
 
