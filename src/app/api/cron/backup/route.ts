@@ -180,6 +180,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ ok: true, deleted: del, parts });
     }
     const result = await runBackup();
+    // A good run clears the previous failure so ?status=1 only ever shows a failure that still matters.
+    await rest([["DEL", ERROR_KEY]]).catch(() => undefined);
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     const e = err as Error & { status?: number };
