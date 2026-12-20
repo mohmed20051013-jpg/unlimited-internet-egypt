@@ -269,6 +269,8 @@ model AdminSession {
   ipHash            String?   @map("ip_hash")
   /// Browser label, shown in the active-sessions list so a person can recognise their own sessions.
   userAgent         String?   @map("user_agent") @db.VarChar(200)
+  /// When this session last passed a Telegram login. Sensitive actions need this to be recent.
+  tgVerifiedAt      DateTime? @map("tg_verified_at")
   admin             AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@index([adminId])

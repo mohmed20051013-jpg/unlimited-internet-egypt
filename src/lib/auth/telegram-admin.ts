@@ -41,7 +41,7 @@ export async function grantTelegramAdmin(telegramId: string, ipHashValue: string
     await audit(admin.id, "admin_created_via_telegram", { type: "admin", id: admin.id }, { telegramId: id }, ipHashValue);
   }
   if (!admin.active) return null;
-  const session = await createAdminSession(admin.id, ipHashValue);
+  const session = await createAdminSession(admin.id, ipHashValue, new Date());
   await audit(admin.id, "login_telegram", { type: "admin", id: admin.id }, { telegramId: id }, ipHashValue);
   return session;
 }

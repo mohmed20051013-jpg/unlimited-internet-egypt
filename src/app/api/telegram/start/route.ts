@@ -7,8 +7,13 @@ import { apiError } from "@/lib/security/request";
 export const dynamic = "force-dynamic";
 
 /** Sends the visitor to Telegram's own login page; Telegram returns to /auth/telegram. */
-export async function GET() {
+export async function GET(req: Request) {
   if (!telegramEnabled()) return apiError("telegram_disabled", "تسجيل الدخول بتيليجرام غير مفعّل", 404);
   const url = telegramAuthUrl(env().TELEGRAM_BOT_TOKEN as string, siteUrl());
-  return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "no-store" } });
+  const next = new URL(req.url).searchParams.get("next") || "";
+  const res = NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "no-store" } });
+  if (next.startsWith("/") && !next.startsWith("//")) {
+    res.cookies.set("uim_tg_next", next.slice(0, 200), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
+  }
+  return res;
 }

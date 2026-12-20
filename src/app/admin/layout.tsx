@@ -1,6 +1,7 @@
 import { getAdmin } from "@/lib/auth/admin-session";
 import { can, type Permission } from "@/lib/auth/permissions";
 import { AdminNav, type NavItem } from "@/components/admin/AdminNav";
+import { ReauthResume } from "@/components/admin/ReauthResume";
 import { LogoutButton } from "@/components/admin/AdminForms";
 import { ADMIN_ROLES } from "@/lib/constants";
 
@@ -27,7 +28,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh bg-navy-950/40">
       <AdminNav items={items} email={admin.email} role={roleLabel} logout={<LogoutButton />} />
-      <div className="mx-auto w-full max-w-7xl overflow-x-hidden px-4 py-6 sm:px-6">{children}</div>
+      <div className="mx-auto w-full max-w-7xl overflow-x-hidden px-4 py-6 sm:px-6">
+        <ReauthResume />
+        {children}
+      </div>
     </div>
   );
 }

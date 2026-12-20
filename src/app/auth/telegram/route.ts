@@ -33,7 +33,13 @@ export async function GET(req: Request) {
     return back("error");
   }
 
-  const res = back("ok");
+  const nextRaw = (req.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith("uim_tg_next="));
+  const stored = nextRaw ? decodeURIComponent(nextRaw.slice("uim_tg_next=".length)) : "";
+  const target = stored.startsWith("/") && !stored.startsWith("//") ? stored : "";
+  const res = target
+    ? NextResponse.redirect(new URL(`${target}${target.includes("?") ? "&" : "?"}tg=ok`, siteUrl()), { status: 303, headers: { "Cache-Control": "no-store" } })
+    : back("ok");
+  res.cookies.set("uim_tg_next", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
   const secure = process.env.NODE_ENV === "production";
   res.cookies.set(TELEGRAM_BINDING_COOKIE, signTelegramBinding(env().FORM_SIGNING_SECRET, check.id, TELEGRAM_BINDING_TTL_SEC), {
     httpOnly: true,

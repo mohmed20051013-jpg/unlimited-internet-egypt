@@ -10,7 +10,10 @@ export const ADMIN_COOKIE = "uim_admin";
 const IDLE_MS = 30 * 60 * 1000;
 const ABSOLUTE_MS = 8 * 3600 * 1000;
 
-export type AdminContext = { id: string; email: string; role: string; sessionId: string };
+export type AdminContext = { id: string; email: string; role: string; sessionId: string; tgVerifiedAt: Date | null; telegramLinked: boolean };
+
+/** A Telegram confirmation older than this does not count as "just verified". */
+export const TG_REAUTH_WINDOW_MS = 5 * 60 * 1000;
 
 /** A short, non-identifying label for the session list ("Chrome on Windows"). */
 export function describeUserAgent(ua: string | null): string {
@@ -21,7 +24,7 @@ export function describeUserAgent(ua: string | null): string {
 }
 
 /** Fresh random token on every login → no session fixation. Only the SHA-256 is stored. */
-export async function createAdminSession(adminId: string, ipHash: string) {
+export async function createAdminSession(adminId: string, ipHash: string, tgVerifiedAt: Date | null = null) {
   const token = randomToken(32);
   const now = Date.now();
   const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
@@ -31,6 +34,7 @@ export async function createAdminSession(adminId: string, ipHash: string) {
       tokenHash: sha256Hex(token),
       ipHash,
       userAgent: ua,
+      tgVerifiedAt,
       expiresAt: new Date(now + IDLE_MS),
       absoluteExpiresAt: new Date(now + ABSOLUTE_MS)
     }
@@ -60,7 +64,14 @@ export async function getAdmin(): Promise<AdminContext | null> {
   if (newExp.getTime() - session.expiresAt.getTime() > 60_000) {
     await prisma.adminSession.update({ where: { id: session.id }, data: { lastSeenAt: now, expiresAt: newExp } }).catch(() => undefined);
   }
-  return { id: session.admin.id, email: session.admin.email, role: session.admin.role.key, sessionId: session.id };
+  return {
+    id: session.admin.id,
+    email: session.admin.email,
+    role: session.admin.role.key,
+    sessionId: session.id,
+    tgVerifiedAt: session.tgVerifiedAt,
+    telegramLinked: session.admin.email.startsWith("tg-")
+  };
 }
 
 /**
@@ -101,6 +112,17 @@ export async function requireAdminApi(permission: Permission, opts: { totp?: str
   if (!admin) return { error: Response.json({ ok: false, code: "unauthenticated", message: "يجب تسجيل الدخول" }, { status: 401 }) };
   if (!can(admin.role, permission)) return { error: Response.json({ ok: false, code: "forbidden", message: "لا تملك الصلاحية" }, { status: 403 }) };
   if (opts.sensitive) {
+    // A Telegram-linked admin re-confirms by signing in with Telegram again (fresh session, < 5 minutes).
+    const fresh = admin.tgVerifiedAt && Date.now() - admin.tgVerifiedAt.getTime() < TG_REAUTH_WINDOW_MS;
+    if (fresh) return { admin };
+    if (admin.telegramLinked) {
+      return {
+        error: Response.json(
+          { ok: false, code: "reauth_required", method: "telegram", message: "أكّد بتليجرام لإتمام العملية الحساسة." },
+          { status: 401 }
+        )
+      };
+    }
     const ok = await verifyAdminTotp(admin.id, opts.totp);
     if (!ok) {
       return {

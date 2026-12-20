@@ -35,7 +35,21 @@ export async function apiFetch<T = unknown>(
       data = null;
     }
     if (!res.ok) {
-      const body = (data ?? {}) as { code?: string; message?: string; fields?: Record<string, string[]> };
+      const body = (data ?? {}) as { code?: string; method?: string; message?: string; fields?: Record<string, string[]> };
+      // A sensitive admin action needs a fresh Telegram confirmation: remember what we were doing,
+      // send the admin through Telegram, and replay it automatically when they come back.
+      if (res.status === 401 && body.code === "reauth_required" && body.method === "telegram") {
+        try {
+          sessionStorage.setItem(
+            "uim_pending_action",
+            JSON.stringify({ url, method: (init.method as string) || "POST", json, at: Date.now() })
+          );
+        } catch {
+          /* storage disabled: the admin can simply press the button again after confirming */
+        }
+        window.location.href = `/api/telegram/start?next=${encodeURIComponent(location.pathname + location.search)}`;
+        return { ok: false, status: 401, code: body.code, message: "أكّد بتليجرام لإتمام العملية." };
+      }
       return {
         ok: false,
         status: res.status,
