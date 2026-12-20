@@ -3,13 +3,9 @@ import Link from "next/link";
 import { HASHTAG } from "@/lib/constants";
 import { contactEmail } from "@/lib/site";
 import { BuildStamp } from "@/components/layout/BuildStamp";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "عن الحملة والمنهجية",
-  description: "ما هذه الحملة، كيف تُحسب الأرقام، ما مستويات التوثيق، وما حدود ما يمكن استنتاجه من النتائج.",
-  alternates: { canonical: "/about" }
-};
-
+export const metadata: Metadata = pageMetadata({ title: "عن الحملة والمنهجية", description: "ما هذه الحملة، كيف تُحسب الأرقام، ما مستويات التوثيق، وما حدود ما يمكن استنتاجه من النتائج.", path: "/about" });
 const FAQ = [
   {
     q: "هل هذه جهة رسمية؟",

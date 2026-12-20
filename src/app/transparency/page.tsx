@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BuildStamp } from "@/components/layout/BuildStamp";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "ما نسجّله وما لا نسجّله",
-  description: "قائمة قصيرة بلغة بسيطة: البيانات التي يحفظها الموقع عند المشاركة، وما لا يحفظه أبداً.",
-  alternates: { canonical: "/transparency" }
-};
-
+export const metadata: Metadata = pageMetadata({ title: "ما نسجّله وما لا نسجّله", description: "قائمة قصيرة بلغة بسيطة: البيانات التي يحفظها الموقع عند المشاركة، وما لا يحفظه أبداً.", path: "/transparency" });
 const RECORDED = [
   ["إجاباتك في الاستطلاع", "المحافظة، الفئة، أبرز مشكلة، عدد مرات التجديد، وموقفك."],
   ["الاسم (اختياري)", "لو كتبته، ولا يظهر علناً إلا لو وافقت على ذلك في خطوة منفصلة."],

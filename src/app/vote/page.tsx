@@ -3,13 +3,9 @@ import { prisma } from "@/lib/db/prisma";
 import { VoteWizard } from "@/components/voting/VoteWizard";
 import { CATEGORIES, GOVERNORATES } from "@/lib/constants";
 import { getFlags } from "@/lib/cache/flags";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "شارك في الاستطلاع",
-  description: "خمسة أسئلة قصيرة عن تجربتك مع الباقات المحدودة في مصر، وبطاقة مشاركة برقم تسلسلي يمكن التحقق منه.",
-  alternates: { canonical: "/vote" }
-};
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = pageMetadata({ title: "شارك في الاستطلاع", description: "خمسة أسئلة قصيرة عن تجربتك مع الباقات المحدودة في مصر، وبطاقة مشاركة برقم تسلسلي يمكن التحقق منه.", path: "/vote" });export const dynamic = "force-dynamic";
 
 export default async function VotePage() {
   const flags = await getFlags();

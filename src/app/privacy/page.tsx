@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CONSENT_VERSION, SITE_NAME } from "@/lib/constants";
 import { contactEmail } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "سياسة الخصوصية",
-  description: "ما تجمعه منصة الاستطلاع من بيانات، ولماذا، ومدة الاحتفاظ بها، وحقوقك وآلية طلب الحذف.",
-  alternates: { canonical: "/privacy" }
-};
-
+export const metadata: Metadata = pageMetadata({ title: "سياسة الخصوصية", description: "ما تجمعه منصة الاستطلاع من بيانات، ولماذا، ومدة الاحتفاظ بها، وحقوقك وآلية طلب الحذف.", path: "/privacy" });
 export default function Privacy() {
   const email = contactEmail();
   return (

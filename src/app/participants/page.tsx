@@ -3,9 +3,9 @@ import Link from "next/link";
 import { prisma } from "@/lib/db/prisma";
 import { COUNTED_STATUSES } from "@/lib/constants";
 import { EmptyState } from "@/components/ui/Feedback";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "معرض المشاركين", alternates: { canonical: "/participants" } };
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = pageMetadata({ title: "معرض المشاركين", description: "بطاقات المشاركين في استطلاع «إنترنت غير محدود في مصر» الذين اختاروا عرض أسمائهم.", path: "/participants" });export const dynamic = "force-dynamic";
 const PAGE = 48;
 
 export default async function Participants({ searchParams }: { searchParams: Promise<{ page?: string }> }) {

@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import { StatsDashboard } from "@/components/charts/StatsDashboard";
 import { isTabId, type TabId } from "@/lib/stats-tabs";
 import { getStats } from "@/lib/services/stats";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "الإحصائيات المباشرة",
-  description: "أرقام المشاركات المحتسبة في استطلاع «إنترنت غير محدود في مصر»: الفئات، المشكلات، الموقف، والتوزيع على المحافظات الـ27.",
-  alternates: { canonical: "/statistics" }
-};
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = pageMetadata({ title: "الإحصائيات المباشرة", description: "أرقام المشاركات المحتسبة في استطلاع «إنترنت غير محدود في مصر»: الفئات، المشكلات، الموقف، والتوزيع على المحافظات الـ27.", path: "/statistics" });export const dynamic = "force-dynamic";
 
 export default async function StatisticsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const sp = await searchParams;

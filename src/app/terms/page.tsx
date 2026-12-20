@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONSENT_VERSION } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "شروط الاستخدام",
-  description: "قواعد استخدام منصة الاستطلاع: ما هو مسموح، وما هو ممنوع، وحدود المسؤولية.",
-  alternates: { canonical: "/terms" }
-};
-
+export const metadata: Metadata = pageMetadata({ title: "شروط الاستخدام", description: "قواعد استخدام منصة الاستطلاع: ما هو مسموح، وما هو ممنوع، وحدود المسؤولية.", path: "/terms" });
 export default function Terms() {
   return (
     <article className="container-page max-w-3xl py-10 sm:py-14">
