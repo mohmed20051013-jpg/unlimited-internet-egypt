@@ -164,14 +164,20 @@ export async function GET(req: Request) {
       if (!del.startsWith(PREFIX)) return NextResponse.json({ ok: false, code: "bad_key" }, { status: 400 });
       const [rawManifest, rawIndex] = await rest([["GET", del], ["GET", INDEX_KEY]]);
       const cmds: (string | number)[][] = [["DEL", del]];
+      let parts = 0;
       if (typeof rawManifest === "string") {
-        const old = JSON.parse(rawManifest) as { partKeys?: string[] };
-        for (const k of old.partKeys ?? []) cmds.push(["DEL", k]);
+        try {
+          const old = JSON.parse(rawManifest) as { partKeys?: string[]; parts?: number };
+          parts = old.parts ?? 0;
+          for (const k of old.partKeys ?? []) cmds.push(["DEL", k]);
+        } catch {
+          /* legacy single-key snapshot: nothing to fan out */
+        }
       }
       const index: string[] = typeof rawIndex === "string" ? JSON.parse(rawIndex) : [];
       cmds.push(["SET", INDEX_KEY, JSON.stringify(index.filter((k) => k !== del))]);
       await rest(cmds);
-      return NextResponse.json({ ok: true, deleted: del, parts: typeof rawManifest === "string" ? (JSON.parse(rawManifest) as { parts?: number }).parts ?? 0 : 0 });
+      return NextResponse.json({ ok: true, deleted: del, parts });
     }
     const result = await runBackup();
     return NextResponse.json({ ok: true, ...result });
