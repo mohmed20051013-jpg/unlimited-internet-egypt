@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getCardByToken } from "@/lib/services/cards";
-import { STATUS_LABELS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,8 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
   const { token } = await params;
   const card = await getCardByToken(token);
   const valid = !!card && card.status !== "REJECTED";
+  // An unknown token is a real 404, not a 200 page that says "not found".
+  if (!valid) notFound();
   const date = card ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "long", timeZone: "Africa/Cairo" }).format(card.createdAt) : "";
 
   return (
@@ -34,7 +36,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
               <dt className="text-ink-faint">رقم المشاركة</dt>
               <dd className="tnum text-ink" dir="ltr">#{card.serial.toLocaleString("en-US")}</dd>
               <dt className="text-ink-faint">مستوى التوثيق</dt>
-              <dd className="text-ink">{STATUS_LABELS[card.status]}</dd>
+              <dd className="text-ink">{card.telegramVerified ? "موثّقة عبر تيليجرام" : "غير موثّقة"}</dd>
               {card.telegramVerified && (
                 <>
                   <dt className="text-ink-faint">تيليجرام</dt>
