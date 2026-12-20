@@ -4,10 +4,11 @@
 CREATE UNIQUE INDEX IF NOT EXISTS votes_one_active_per_participant
   ON votes (participant_id) WHERE status <> 'REJECTED';
 
--- A phone number (HMAC) can complete OTP verification only once.
+-- A phone number (HMAC) can verify only one participation, whatever the method used.
+DROP INDEX IF EXISTS vote_verifications_phone_once;
 CREATE UNIQUE INDEX IF NOT EXISTS vote_verifications_phone_once
   ON vote_verifications (phone_hash)
-  WHERE method = 'PHONE_OTP' AND result = 'PASSED' AND phone_hash IS NOT NULL;
+  WHERE method IN ('PHONE_OTP', 'TELEGRAM_CONTACT') AND result = 'PASSED' AND phone_hash IS NOT NULL;
 
 -- Answers and serial are immutable after creation: nobody (including admins) can alter the poll results.
 CREATE OR REPLACE FUNCTION votes_answers_immutable() RETURNS trigger AS $$

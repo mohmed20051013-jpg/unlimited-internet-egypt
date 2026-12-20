@@ -35,6 +35,14 @@ export function Footer() {
             <li><Link href="/privacy" className="text-ink-muted hover:text-ink">سياسة الخصوصية</Link></li>
             <li><Link href="/terms" className="text-ink-muted hover:text-ink">شروط الاستخدام</Link></li>
             <li>
+              <a href="https://github.com/mohmed20051013-jpg/unlimited-internet-egypt" className="text-ink-muted hover:text-ink" target="_blank" rel="noopener">
+                الكود المصدري
+              </a>
+            </li>
+            <li>
+              <Link href="/transparency" className="text-ink-muted hover:text-ink">ما نسجّله وما لا نسجّله</Link>
+            </li>
+            <li>
               {email ? (
                 <a href={`mailto:${email}`} className="text-ink-muted hover:text-ink" dir="ltr">{email}</a>
               ) : (

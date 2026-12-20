@@ -1,5 +1,4 @@
 // Bridge Vercel/Upstash integration env names to the names the app expects.
-// The Vercel "Upstash for Redis" integration injects KV_REST_API_URL / KV_REST_API_TOKEN.
 if (!process.env.UPSTASH_REDIS_REST_URL && process.env.KV_REST_API_URL) {
   process.env.UPSTASH_REDIS_REST_URL = process.env.KV_REST_API_URL;
 }

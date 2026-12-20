@@ -37,7 +37,7 @@ const catMap = new Map((await prisma.category.findMany()).map(c => [c.slug, c.id
 // weighted realistic distribution
 const govWeights: [string, number][] = [["cairo",22],["giza",14],["alexandria",11],["dakahlia",7],["sharqia",6],["qalyubia",5],["gharbia",4],["monufia",4],["beheira",4],["port-said",3],["suez",3],["ismailia",3],["asyut",3],["sohag",3],["minya",2],["luxor",2],["aswan",2],["faiyum",2],["beni-suef",2],["qena",2],["kafr-el-sheikh",2],["damietta",2],["red-sea",1],["matrouh",1],["north-sinai",1],["south-sinai",1],["new-valley",1]];
 const catWeights: [string, number][] = [["remote-dev",26],["student-researcher",22],["household",20],["creator",14],["business-owner",11],["other",7]];
-const problems = [["QUOTA_EXHAUSTED_EARLY",46],["THROTTLED_SPEED",31],["EXTRA_PACKAGE_COST",17],["OTHER",6]] as const;
+const problems = [["QUOTA_EXHAUSTED_EARLY",38],["EXTRA_PACKAGE_COST",24],["UNFAIR_PRICING",16],["DEMAND_UNLIMITED",14],["OTHER",8]] as const;
 const renewals = [["ONE",14],["TWO",21],["THREE",27],["FOUR",21],["FIVE_PLUS",17]] as const;
 const stances = [["SUPPORT",71],["OPPOSE",12],["UNSURE",17]] as const;
 

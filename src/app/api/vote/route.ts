@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { env, telegramRequired } from "@/lib/env";
 import { readTelegramBinding } from "@/lib/telegram";
+import { isOutsideEgypt, requestCountry } from "@/lib/country";
+import { PHONE_COOKIE, readPhoneBinding } from "@/lib/phone-binding";
 import { getFlags } from "@/lib/cache/flags";
 import { apiError, assertSameOrigin, getClientIp, ipHash, json, limitOr429, readJson } from "@/lib/security/request";
 import { PARTICIPANT_TOKEN_RE, readStamp } from "@/lib/security/tokens";
@@ -65,12 +67,25 @@ export async function POST(req: Request) {
       return apiError("telegram_required", "المشاركة تتطلب تسجيل الدخول بحساب تيليجرام.", 403);
     }
 
+    // Visitors outside Egypt prove a +20 number first. A missing country header never blocks
+    // anyone: unknown means "treat as local", which is the safe default for self-hosting and dev.
+    const country = requestCountry(req);
+    let phoneHash: string | null = null;
+    if (isOutsideEgypt(country)) {
+      const bound = readPhoneBinding(env().FORM_SIGNING_SECRET, cookie(req, PHONE_COOKIE));
+      if (!bound.ok) {
+        return apiError("phone_required", "التصويت مخصص لأهل مصر. لو رقمك مصري، شارك رقمك من البوت لإتمام المشاركة.", 403, { "X-Phone-Required": "1" });
+      }
+      phoneHash = bound.hash;
+    }
+
     const stamp = readStamp(env().FORM_SIGNING_SECRET, cookie(req, "uim_form"));
     const fillMs = stamp === null ? null : Date.now() - stamp;
 
-    const outcome = await createVote(parsed.data, { participantToken: pid, fillMs, idempotencyKey, flags, telegramId });
+    const outcome = await createVote(parsed.data, { participantToken: pid, fillMs, idempotencyKey, flags, telegramId, phoneHash });
 
     if (outcome.kind === "invalid_reference") return apiError("invalid_reference", "المحافظة أو الفئة غير متاحة", 400);
+    if (outcome.kind === "phone_used") return apiError("phone_used", "هذا الرقم مستخدم في مشاركة أخرى. كل رقم مصري يُحتسب مرة واحدة.", 409);
     if (outcome.kind === "duplicate") {
       await logSecurityEvent({ type: "DUPLICATE_VOTE", severity: "INFO", ipHash: ipHash(req), path });
       return json({ ok: false, code: "already_voted", message: "سبق تسجيل مشاركتك من هذا المتصفح", token: outcome.token }, 409);

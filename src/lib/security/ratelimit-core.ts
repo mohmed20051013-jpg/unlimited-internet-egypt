@@ -27,5 +27,7 @@ export const LIMITS = {
   otpVerify: { limit: 10, windowSec: 3600 },
   adminLogin: { limit: 8, windowSec: 900 },
   stats: { limit: 120, windowSec: 60 },
-  telegram: { limit: 20, windowSec: 600 }
+  telegram: { limit: 20, windowSec: 600 },
+  phoneChallenge: { limit: 5, windowSec: 600 },
+  phoneStatus: { limit: 120, windowSec: 600 }
 } as const;

@@ -4,7 +4,25 @@ export const CONSENT_VERSION = "2026-12";
 
 export type StatusKey = "RECEIVED" | "AUTO_VERIFIED" | "VERIFIED" | "UNDER_REVIEW" | "REJECTED";
 export type StanceKey = "SUPPORT" | "OPPOSE" | "UNSURE";
-export type ProblemKey = "QUOTA_EXHAUSTED_EARLY" | "EXTRA_PACKAGE_COST" | "THROTTLED_SPEED" | "OTHER";
+export type ProblemKey =
+  | "QUOTA_EXHAUSTED_EARLY"
+  | "EXTRA_PACKAGE_COST"
+  | "UNFAIR_PRICING"
+  | "DEMAND_UNLIMITED"
+  | "THROTTLED_SPEED"
+  | "OTHER";
+
+/**
+ * The problems offered in the vote wizard, in order. THROTTLED_SPEED is retired: the database enum
+ * keeps the value so older rows still read correctly, but it is never offered or counted again.
+ */
+export const OFFERED_PROBLEM_KEYS: ProblemKey[] = [
+  "QUOTA_EXHAUSTED_EARLY",
+  "EXTRA_PACKAGE_COST",
+  "UNFAIR_PRICING",
+  "DEMAND_UNLIMITED",
+  "OTHER"
+];
 export type RenewalKey = "ONE" | "TWO" | "THREE" | "FOUR" | "FIVE_PLUS";
 
 /** Statuses that count in public statistics. UNDER_REVIEW and REJECTED never do. */
@@ -46,10 +64,13 @@ export const STANCE_LABELS: Record<StanceKey, string> = {
 };
 
 export const PROBLEM_LABELS: Record<ProblemKey, string> = {
-  QUOTA_EXHAUSTED_EARLY: "نفاد الباقة قبل منتصف الشهر",
+  QUOTA_EXHAUSTED_EARLY: "الباقة لا تكفي شهرًا كاملًا",
   EXTRA_PACKAGE_COST: "ارتفاع تكلفة الباقات الإضافية",
-  THROTTLED_SPEED: "انخفاض السرعة بعد انتهاء الباقة",
-  OTHER: "أخرى"
+  UNFAIR_PRICING: "عدم عدالة سعر الباقات",
+  DEMAND_UNLIMITED: "أطالب بالإنترنت غير محدود",
+  // Legacy label, kept only so rows recorded before the option was retired still render.
+  THROTTLED_SPEED: "انخفاض السرعة بعد انتهاء الباقة (خيار قديم)",
+  OTHER: "مشكلة أخرى"
 };
 
 export const RENEWAL_LABELS: Record<RenewalKey, string> = {
@@ -63,7 +84,8 @@ export const RENEWAL_LABELS: Record<RenewalKey, string> = {
 /** "5+" is counted as 5, so the computed average is a LOWER BOUND. The UI says so. */
 export const RENEWAL_VALUE: Record<RenewalKey, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE_PLUS: 5 };
 
-export const PROBLEM_KEYS = Object.keys(PROBLEM_LABELS) as ProblemKey[];
+/** Offered problems = accepted by validation and shown in statistics. */
+export const PROBLEM_KEYS = OFFERED_PROBLEM_KEYS;
 export const RENEWAL_KEYS = Object.keys(RENEWAL_LABELS) as RenewalKey[];
 export const STANCE_KEYS = Object.keys(STANCE_LABELS) as StanceKey[];
 

@@ -22,9 +22,13 @@ enum Stance {
   UNSURE
 }
 
+/// THROTTLED_SPEED is retired: kept so rows recorded before Dec 2026 stay readable,
+/// never offered in the wizard and never counted in statistics.
 enum Problem {
   QUOTA_EXHAUSTED_EARLY
   EXTRA_PACKAGE_COST
+  UNFAIR_PRICING
+  DEMAND_UNLIMITED
   THROTTLED_SPEED
   OTHER
 }
@@ -40,6 +44,15 @@ enum RenewalBucket {
 enum VerificationMethod {
   TURNSTILE
   PHONE_OTP
+  /// Phone shared by the visitor through the Telegram bot (request_contact), checked for +20.
+  TELEGRAM_CONTACT
+}
+
+enum PhoneChallengeStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
 }
 
 enum VerificationResult {
@@ -111,6 +124,8 @@ model Vote {
   idempotencyKey    String              @unique @map("idempotency_key") @db.VarChar(64)
   /// Telegram user id, only when the participant signed in with Telegram. Unique: one participation per account.
   telegramId        String?             @unique @map("telegram_id") @db.VarChar(32)
+  /// True when a +20 number was proven through the bot. The number itself is never stored.
+  phoneVerified     Boolean             @default(false) @map("phone_verified")
   createdAt         DateTime            @default(now()) @map("created_at")
   reviewedAt        DateTime?           @map("reviewed_at")
   reviewedById      String?             @map("reviewed_by_id") @db.Uuid
@@ -174,6 +189,26 @@ model PublicCard {
   vote        Vote     @relation(fields: [voteId], references: [id], onDelete: Cascade)
 
   @@map("public_cards")
+}
+
+/// One attempt to prove an Egyptian phone number through the Telegram bot.
+/// `token` travels in the t.me deep link; `phoneHash` is an HMAC of the number, never the number.
+model PhoneChallenge {
+  id         String               @id @default(uuid()) @db.Uuid
+  token      String               @unique @db.VarChar(48)
+  status     PhoneChallengeStatus @default(PENDING)
+  phoneHash  String?              @map("phone_hash") @db.VarChar(64)
+  telegramId String?              @map("telegram_id") @db.VarChar(32)
+  /// Country header seen when the challenge was created (null when the host sends none).
+  country    String?              @db.VarChar(4)
+  ipHash     String?              @map("ip_hash") @db.VarChar(64)
+  createdAt  DateTime             @default(now()) @map("created_at")
+  expiresAt  DateTime             @map("expires_at")
+  verifiedAt DateTime?            @map("verified_at")
+
+  @@index([createdAt])
+  @@index([status, expiresAt])
+  @@map("phone_challenges")
 }
 
 model SecurityEvent {

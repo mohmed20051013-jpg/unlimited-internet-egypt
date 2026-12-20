@@ -225,7 +225,22 @@ body {
 @media (min-width: 640px) { .map-label { display: block; } }
 
 /* Hidden from people and assistive tech, but still submitted by the browser. */
-.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+/* Honeypot field: hidden from people, still in the DOM for bots.
+   Off-screen positioning (left: -9999px) grew the document to ~10,000px wide in RTL and
+   pushed the review step off-screen on phones, so clip it in place instead. */
+.hp-field {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
 
 @media print {
   header, footer, nav, .print\:hidden { display: none !important; }

@@ -59,7 +59,7 @@ export function AdminNav({ items, email, role, logout }: { items: NavItem[]; ema
       </nav>
 
       {open && (
-        <nav id="admin-nav-panel" aria-label="أقسام لوحة الإدارة (الهاتف)" className="animate-fade-in border-t border-subtle bg-navy-900 px-4 py-3 lg:hidden">
+        <nav id="admin-nav-panel" aria-label="أقسام لوحة الإدارة (الهاتف)" className="animate-fade-in border-t border-strong bg-navy-900 px-4 py-3 shadow-pop lg:hidden">
           <ul className="grid gap-1">
             {items.map((i) => (
               <li key={i.href}>

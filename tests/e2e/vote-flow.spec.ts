@@ -70,7 +70,7 @@ test("full vote → card → verify page", async ({ page, context }) => {
   await page.getByLabel("المحافظة").selectOption("cairo");
   await page.getByText("طالب أو باحث").click();
   await page.getByRole("button", { name: "التالي" }).click();
-  await page.getByText("نفاد الباقة قبل منتصف الشهر").click();
+  await page.getByText("الباقة لا تكفي شهرًا كاملًا").click();
   await page.getByText("ثلاث مرات").click();
   await page.getByText("أؤيد", { exact: true }).click();
   await page.getByRole("button", { name: "التالي" }).click();

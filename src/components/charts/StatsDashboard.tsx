@@ -156,7 +156,7 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Kpi label="تأييد إلغاء الباقات المحدودة" value={s.kpis.supportPct === null ? "—" : `${fmtNum(s.kpis.supportPct, 1)}%`} note={sampleLine} />
-            <Kpi label="نفاد الباقة قبل منتصف الشهر" value={s.kpis.exhaustedEarlyPct === null ? "—" : `${fmtNum(s.kpis.exhaustedEarlyPct, 1)}%`} note={`${sampleLine} (اختاروها كأبرز مشكلة)`} />
+            <Kpi label={PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY} value={s.kpis.exhaustedEarlyPct === null ? "—" : `${fmtNum(s.kpis.exhaustedEarlyPct, 1)}%`} note={`${sampleLine} (اختاروها كأبرز مشكلة)`} />
           </div>
           {s.smallSample && (
             <div className="rounded-xl border border-warn-border bg-warn-bg px-4 py-3 text-[13px] leading-6 text-warn">
@@ -212,7 +212,7 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
                           <div><dt className="text-ink-faint">المشاركات</dt><dd className="tnum text-lg font-bold text-ink">{fmtNum(detail.totals.counted)}</dd></div>
                           <div><dt className="text-ink-faint">متوسط التجديد</dt><dd className="tnum text-lg font-bold text-ink">{fmtNum(detail.kpis.avgRenewals, 2)}</dd></div>
                           <div><dt className="text-ink-faint">تأييد الإلغاء</dt><dd className="tnum text-lg font-bold text-ink">{detail.kpis.supportPct === null ? "—" : `${fmtNum(detail.kpis.supportPct, 1)}%`}</dd></div>
-                          <div><dt className="text-ink-faint">نفاد الباقة مبكراً</dt><dd className="tnum text-lg font-bold text-ink">{detail.kpis.exhaustedEarlyPct === null ? "—" : `${fmtNum(detail.kpis.exhaustedEarlyPct, 1)}%`}</dd></div>
+                          <div><dt className="text-ink-faint">{PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY}</dt><dd className="tnum text-lg font-bold text-ink">{detail.kpis.exhaustedEarlyPct === null ? "—" : `${fmtNum(detail.kpis.exhaustedEarlyPct, 1)}%`}</dd></div>
                         </dl>
                         <p className="text-[11px] leading-5 text-ink-faint">كل نسبة محسوبة من {fmtNum(detail.sampleSize)} مشاركة في هذه المحافظة.</p>
                         {detail.smallSample && <p className="text-[11px] leading-5 text-warn">عيّنة صغيرة: اقرأ الأرقام كوصف لهذه المشاركات فقط.</p>}
@@ -236,7 +236,7 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
         <EmptyCard />
       ) : (
         <div className="space-y-4">
-          <Section title="أبرز مشكلة" sub={`نسبة كل مشكلة ${sampleLine}`}>
+          <Section title="أبرز مشكلة أو مطلب" sub={`نسبة كل اختيار ${sampleLine}`}>
             <Donut data={s.byProblem} label={(k) => PROBLEM_LABELS[k as ProblemKey]} colors={DONUT_COLORS} />
           </Section>
           <Section title="الموقف من إلغاء الباقات" sub={`نسبة كل موقف ${sampleLine}`}>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HASHTAG } from "@/lib/constants";
 import { contactEmail } from "@/lib/site";
+import { BuildStamp } from "@/components/layout/BuildStamp";
 
 export const metadata: Metadata = {
   title: "عن الحملة والمنهجية",
@@ -43,7 +44,7 @@ export default function AboutPage() {
       <p className="eyebrow">عن الحملة</p>
       <h1 className="h1 mt-2 !text-[1.7rem] sm:!text-4xl">لماذا نجمع هذه الشهادات؟</h1>
       <p className="lead mt-4">
-        لأن تجربة الباقات المحدودة في مصر تُروى غالباً كأرقام إجمالية، بينما التفاصيل اليومية — الباقة التي تنفد قبل منتصف الشهر،
+        لأن تجربة الباقات المحدودة في مصر تُروى غالباً كأرقام إجمالية، بينما التفاصيل اليومية — الباقة التي لا تكفي شهرًا كاملًا،
         الباقة الإضافية التي تُشترى مرتين وثلاثاً، والسرعة التي تنخفض بعد النفاد — لا تُجمع في مكان واحد يمكن الرجوع إليه.
       </p>
 
@@ -52,7 +53,7 @@ export default function AboutPage() {
         <ul>
           <li>المحافظة (واحدة من 27).</li>
           <li>الفئة الأقرب لك: عامل عن بُعد، طالب أو باحث، استخدام منزلي، صانع محتوى، صاحب عمل، أو أخرى.</li>
-          <li>أبرز مشكلة: نفاد الباقة مبكراً، تكلفة الباقات الإضافية، انخفاض السرعة، أو أخرى.</li>
+          <li>أبرز مشكلة أو مطلب: الباقة التي لا تكفي شهرًا كاملًا، ارتفاع تكلفة الباقات الإضافية، عدم عدالة سعر الباقات، المطالبة بالإنترنت غير المحدود، أو مشكلة أخرى.</li>
           <li>عدد مرات تجديد الباقة شهرياً (فئة، لا رقم دقيق).</li>
           <li>موقفك من إلغاء نظام الباقات المحدودة: أؤيد، لا أؤيد، غير متأكد.</li>
           <li>اسم اختياري، لا يُعرض علناً إلا بموافقة صريحة منفصلة.</li>
@@ -105,7 +106,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="card card-pad mt-10">
+      <section className="card card-pad mt-8" aria-labelledby="provenance">
+        <h2 id="provenance" className="text-sm font-semibold text-ink">الشفافية التقنية</h2>
+        <p className="mt-2 text-[13px] leading-7 text-ink-muted">
+          الكود المصدري للموقع منشور علناً. يمكنك مطابقة النسخة التي تعمل الآن مع آخر تعديل في المستودع:
+        </p>
+        <BuildStamp className="mt-1" />
+      </section>
+
+      <section className="card card-pad mt-4">
         <h2 className="text-sm font-semibold text-ink">للتواصل وطلبات الحذف</h2>
         <p className="mt-2 text-[13px] leading-7 text-ink-muted">
           {email ? (

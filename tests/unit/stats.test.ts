@@ -40,7 +40,7 @@ test("empty database yields zeros and nulls (no invented numbers)", () => {
 const cube: CubeRow[] = [
   { governorate: "cairo", category: "remote-dev", problem: "QUOTA_EXHAUSTED_EARLY", renewals: "THREE", stance: "SUPPORT", count: 6 },
   { governorate: "cairo", category: "student-researcher", problem: "EXTRA_PACKAGE_COST", renewals: "TWO", stance: "SUPPORT", count: 2 },
-  { governorate: "giza", category: "household", problem: "THROTTLED_SPEED", renewals: "FIVE_PLUS", stance: "UNSURE", count: 1 },
+  { governorate: "giza", category: "household", problem: "UNFAIR_PRICING", renewals: "FIVE_PLUS", stance: "UNSURE", count: 1 },
   { governorate: "dakahlia", category: "household", problem: "OTHER", renewals: "ONE", stance: "OPPOSE", count: 1 }
 ];
 

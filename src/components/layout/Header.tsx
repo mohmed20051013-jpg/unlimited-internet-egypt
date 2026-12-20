@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SITE_NAME } from "@/lib/constants";
 import { TelegramHeaderBadge } from "@/components/auth/TelegramLogin";
 
@@ -28,6 +29,8 @@ function Brand() {
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -56,7 +59,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-subtle bg-navy-950/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-subtle bg-navy-950/95 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between gap-3">
         <Brand />
 
@@ -97,13 +100,13 @@ export function Header() {
         </div>
       </div>
 
-      {open && (
+      {open && mounted && createPortal(
         <>
-          <div className="fixed inset-0 top-16 z-30 bg-navy-950/60 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-0 top-16 z-40 bg-navy-950/80 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
           <div
             ref={panelRef}
             id={panelId}
-            className="absolute inset-x-0 top-16 z-40 animate-fade-in border-b border-subtle bg-navy-900/98 px-4 pb-5 pt-3 shadow-pop lg:hidden"
+            className="fixed inset-x-0 top-16 z-50 max-h-[calc(100dvh-4rem)] animate-fade-in overflow-y-auto border-b border-strong bg-navy-900 px-4 pb-5 pt-3 shadow-pop lg:hidden"
           >
             <nav aria-label="التنقل الرئيسي (الهاتف)" className="flex flex-col">
               {NAV.map((item) => (
@@ -126,7 +129,8 @@ export function Header() {
               شارك في الاستطلاع
             </Link>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </header>
   );

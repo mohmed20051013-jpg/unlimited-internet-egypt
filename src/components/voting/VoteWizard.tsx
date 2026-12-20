@@ -6,7 +6,7 @@ import { TurnstileWidget } from "../security/TurnstileWidget";
 import { TelegramLogin, telegramIsRequired } from "../auth/TelegramLogin";
 import { StatusMessage } from "../ui/Feedback";
 import { isTwoPartName, TWO_NAME_MESSAGE } from "@/lib/validation/name";
-import { PROBLEM_LABELS, RENEWAL_LABELS, STANCE_LABELS, type ProblemKey, type RenewalKey, type StanceKey } from "@/lib/constants";
+import { PROBLEM_KEYS, PROBLEM_LABELS, RENEWAL_LABELS, STANCE_LABELS, type ProblemKey, type RenewalKey, type StanceKey } from "@/lib/constants";
 import { apiFetch } from "@/lib/client/api";
 
 type Opt = { slug: string; nameAr: string };
@@ -69,6 +69,9 @@ export function VoteWizard({ governorates, categories }: Props) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [ready, setReady] = useState(false);
   const [telegramConnected, setTelegramConnected] = useState(false);
+  /** Set only after the visitor actually tries to submit from outside Egypt. Nothing appears before that. */
+  const [phoneGate, setPhoneGate] = useState<{ state: "idle" | "waiting" | "verified" | "error"; token?: string; deepLink?: string; message?: string } | null>(null);
+  const phonePoll = useRef<ReturnType<typeof setInterval> | null>(null);
   const [initError, setInitError] = useState<string | null>(null);
   const idem = useRef<string | null>(null);
   const inFlight = useRef(false);
@@ -154,6 +157,40 @@ export function VoteWizard({ governorates, categories }: Props) {
     (el as HTMLElement | null)?.focus();
   };
 
+  const stopPhonePoll = () => {
+    if (phonePoll.current) clearInterval(phonePoll.current);
+    phonePoll.current = null;
+  };
+
+  const startPhoneCheck = async () => {
+    setPhoneGate((g) => ({ ...(g ?? {}), state: "waiting", message: undefined }));
+    const r = await apiFetch<{ token: string; deepLink: string }>("/api/phone/challenge", { method: "POST" });
+    if (!r.ok) {
+      setPhoneGate({ state: "error", message: r.message });
+      return;
+    }
+    setPhoneGate({ state: "waiting", token: r.data.token, deepLink: r.data.deepLink });
+    window.open(r.data.deepLink, "_blank", "noopener");
+    stopPhonePoll();
+    phonePoll.current = setInterval(async () => {
+      const s2 = await apiFetch<{ status: string }>(`/api/phone/status?token=${encodeURIComponent(r.data.token)}`);
+      if (s2.ok && s2.data.status === "VERIFIED") {
+        stopPhonePoll();
+        setPhoneGate({ state: "verified", message: "تم التحقق. اضغط إرسال المشاركة لإتمامها." });
+        setTs(null);
+        setTsReset((n) => n + 1);
+      } else if (s2.ok && (s2.data.status === "REJECTED" || s2.data.status === "EXPIRED")) {
+        stopPhonePoll();
+        setPhoneGate({
+          state: "error",
+          message: s2.data.status === "REJECTED" ? "الرقم ليس مصرياً، والتصويت مخصص لأهل مصر. شكراً لتفهّمك." : "انتهت صلاحية الرابط. جرّب مرة أخرى."
+        });
+      }
+    }, 3000);
+  };
+
+  useEffect(() => () => stopPhonePoll(), []);
+
   const goNext = () => {
     const e = stepErrors(step);
     setErrors(e);
@@ -236,6 +273,13 @@ export function VoteWizard({ governorates, categories }: Props) {
         setSubmitError("انتهت صلاحية جلسة النموذج، وأعدنا تجهيزها. راجع إجاباتك واضغط إرسال مرة أخرى.");
         return;
       }
+      if (r.status === 403 && r.code === "phone_required") {
+        // Calm, single sentence. The panel only appears at the moment of voting.
+        setPhoneGate({ state: "idle", message: r.message });
+        setTs(null);
+        setTsReset((n) => n + 1);
+        return;
+      }
       if (r.status === 429) {
         setSubmitError("جرّبت الإرسال مرات كثيرة في وقت قصير. انتظر بضع دقائق ثم أعد المحاولة.");
         return;
@@ -255,7 +299,7 @@ export function VoteWizard({ governorates, categories }: Props) {
     const catOk = categories.some((c) => c.slug === draft.category);
     if (govOk) setGovernorate(draft.governorate);
     if (catOk) setCategory(draft.category);
-    if (draft.problem && draft.problem in PROBLEM_LABELS) setProblem(draft.problem as ProblemKey);
+    if (draft.problem && (PROBLEM_KEYS as string[]).includes(draft.problem)) setProblem(draft.problem as ProblemKey);
     if (draft.renewals && draft.renewals in RENEWAL_LABELS) setRenewals(draft.renewals as RenewalKey);
     if (draft.stance && draft.stance in STANCE_LABELS) setStance(draft.stance as StanceKey);
     setDraft(null);
@@ -412,7 +456,7 @@ export function VoteWizard({ governorates, categories }: Props) {
               <fieldset ref={problemRef}>
                 <legend className="label">ما أبرز مشكلة تواجهها مع الباقات المحدودة؟ <span className="text-danger" aria-hidden="true">*</span></legend>
                 <div className="grid gap-2">
-                  {(Object.keys(PROBLEM_LABELS) as ProblemKey[]).map((k) => (
+                  {PROBLEM_KEYS.map((k) => (
                     <Choice
                       key={k}
                       name="problem"
@@ -541,6 +585,25 @@ export function VoteWizard({ governorates, categories }: Props) {
           )}
         </div>
 
+        {phoneGate && (
+          <div className="mt-5 rounded-xl border border-subtle bg-navy-900/60 px-4 py-3.5">
+            <p className="text-[13px] leading-6 text-ink">
+              {phoneGate.state === "error" ? phoneGate.message : phoneGate.state === "verified" ? "تم التحقق من رقمك المصري." : phoneGate.message ?? "التصويت مخصص لأهل مصر. لو رقمك مصري، شارك رقمك من البوت لإتمام المشاركة."}
+            </p>
+            {(phoneGate.state === "idle" || phoneGate.state === "error") && (
+              <button type="button" className="btn-secondary btn-sm mt-2.5" onClick={() => void startPhoneCheck()}>
+                شارك رقمي
+              </button>
+            )}
+            {phoneGate.state === "waiting" && (
+              <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-muted">
+                <span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-ink-faint border-t-transparent" />
+                في انتظار مشاركة الرقم في البوت…{" "}
+                <a className="btn-link" href={phoneGate.deepLink} target="_blank" rel="noopener">فتح البوت</a>
+              </p>
+            )}
+          </div>
+        )}
         {submitError && (
           <div className="mt-5">
             <StatusMessage tone="error">{submitError}</StatusMessage>

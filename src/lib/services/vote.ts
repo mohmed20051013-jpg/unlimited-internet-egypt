@@ -9,7 +9,8 @@ import type { Flags } from "../cache/flags";
 
 export type VoteOutcome =
   | { kind: "created" | "replayed" | "duplicate"; token: string; serial: number; status: string }
-  | { kind: "invalid_reference" };
+  | { kind: "invalid_reference" }
+  | { kind: "phone_used" };
 
 type Ctx = {
   participantToken: string;
@@ -18,6 +19,8 @@ type Ctx = {
   flags: Flags;
   /** Telegram user id, already verified and bound by the route. */
   telegramId?: string | null;
+  /** HMAC of a proven +20 number. Only set when the visitor came from outside Egypt. */
+  phoneHash?: string | null;
 };
 
 type ExistingCard = { token: string; serial: number; status: string };
@@ -91,8 +94,14 @@ export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcom
         riskFlags: risk.flags,
         idempotencyKey: ctx.idempotencyKey,
         telegramId: ctx.telegramId ?? null,
+        phoneVerified: !!ctx.phoneHash,
         card: { create: { publicToken: randomToken(24) } },
-        verifications: { create: { method: "TURNSTILE", result: "PASSED" } }
+        verifications: {
+          create: [
+            { method: "TURNSTILE", result: "PASSED" },
+            ...(ctx.phoneHash ? [{ method: "TELEGRAM_CONTACT" as const, result: "PASSED" as const, phoneHash: ctx.phoneHash }] : [])
+          ]
+        }
       },
       include: { card: true }
     });
@@ -103,6 +112,11 @@ export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcom
   } catch (err) {
     // Unique violation (same participant, same idempotency key, or same phone) or a write
     // conflict/timeout: re-read and hand back the card that already exists instead of a 500.
+    // A P2002 on the phone index means the number already verified another participation.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002" && ctx.phoneHash) {
+      const target = String((err.meta as { target?: unknown })?.target ?? "");
+      if (target.includes("phone_hash") || target.includes("vote_verifications")) return { kind: "phone_used" };
+    }
     const retryable = err instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2028", "P2034"].includes(err.code);
     if (retryable) {
       const again =
