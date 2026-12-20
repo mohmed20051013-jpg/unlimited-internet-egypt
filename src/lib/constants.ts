@@ -64,7 +64,7 @@ export const STANCE_LABELS: Record<StanceKey, string> = {
 };
 
 export const PROBLEM_LABELS: Record<ProblemKey, string> = {
-  QUOTA_EXHAUSTED_EARLY: "الباقة لا تكفي شهرًا كاملًا",
+  QUOTA_EXHAUSTED_EARLY: "الباقة لا تكفي شهرًا كاملًا ولا نصفه",
   EXTRA_PACKAGE_COST: "ارتفاع تكلفة الباقات الإضافية",
   UNFAIR_PRICING: "عدم عدالة سعر الباقات",
   DEMAND_UNLIMITED: "أطالب بالإنترنت غير محدود",
