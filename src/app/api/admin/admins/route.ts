@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   });
 
   const uri = otpauthUri(secret, created.email);
-  const qr = await QRCode.toDataURL(uri, { margin: 1, width: 240, color: { dark: "#08121F", light: "#FFFFFF" } });
+  const qr = await QRCode.toDataURL(uri, { margin: 4, width: 320, color: { dark: "#000000", light: "#FFFFFF" } });
 
   await audit(auth.admin.id, "admin_created", { type: "admin", id: created.id }, { email: created.email, role: parsed.data.role }, ipHash(req));
   await logSecurityEvent({ type: "ADMIN_CREATED", severity: "WARN", ipHash: ipHash(req), detail: { email: created.email, role: parsed.data.role, by: auth.admin.email } });

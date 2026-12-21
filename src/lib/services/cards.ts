@@ -41,7 +41,7 @@ export async function getCardByToken(token: string): Promise<CardData | null> {
 export const verifyUrl = (token: string) => `${env().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/verify/${token}`;
 
 export async function qrDataUrl(token: string): Promise<string> {
-  return QRCode.toDataURL(verifyUrl(token), { margin: 1, width: 360, errorCorrectionLevel: "M", color: { dark: "#0B0C10", light: "#F3E5AB" } });
+  return QRCode.toDataURL(verifyUrl(token), { margin: 4, width: 480, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#FFFFFF" } });
 }
 
 /** What the card says about the stance. Only SUPPORT gets the official wording. */
