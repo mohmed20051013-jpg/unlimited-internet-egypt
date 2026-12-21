@@ -54,10 +54,12 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
         boxShadow: "0 0 0 1px rgba(45,212,191,0.18), 0 24px 60px -24px rgba(0,0,0,0.7)"
       }}
     >
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "24px 30px 0" }}>
-        {/* One mark for the whole identity: wifi, infinity, pyramids and the ribbon in a single logo. */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 30px 0", height: 92 }}>
+        {/* On the card the two marks stay apart: pyramids on the right, internet/infinity on the left. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo.png" alt="" width={108} height={101} />
+        <img src="/brand/mark-pyramids.png" alt="" width={123} height={58} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/mark-wifi.png" alt="" width={61} height={68} />
       </div>
 
       <svg viewBox="0 0 360 192" width="360" height="192" style={{ position: "absolute", bottom: 0, left: 0 }} aria-hidden>
