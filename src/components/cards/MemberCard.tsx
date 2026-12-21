@@ -127,7 +127,7 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
       </div>
 
       {p.qrDataUrl && (
-        <div style={{ position: "absolute", left: 24, bottom: 24, background: "#FFFFFF", borderRadius: 12, padding: 8, border: "1px solid rgba(255,255,255,.7)", boxShadow: "0 8px 22px rgba(0,0,0,.5)" }}>
+        <div style={{ position: "absolute", left: 24, bottom: 24, background: "#FFFFFF", borderRadius: 4, padding: 0, lineHeight: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={p.qrDataUrl} alt="رمز التحقق من البطاقة" width={76} height={76} />
         </div>
