@@ -54,13 +54,10 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
         boxShadow: "0 0 0 1px rgba(45,212,191,0.18), 0 24px 60px -24px rgba(0,0,0,0.7)"
       }}
     >
-      <div dir="ltr" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "30px 30px 0" }}>
-        {/* Plain <img> with explicit sizes: the image optimizer's srcset is what made the PNG
-            export draw the wrong mark inside the clone. Fixed geometry needs no optimizer. */}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "24px 30px 0" }}>
+        {/* One mark for the whole identity: wifi, infinity, pyramids and the ribbon in a single logo. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mark-wifi.png" alt="" width={76} height={82} style={{ filter: "drop-shadow(0 0 10px rgba(45,212,191,.35))" }} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mark-pyramids.png" alt="" width={152} height={75} />
+        <img src="/brand/logo.png" alt="" width={108} height={101} />
       </div>
 
       <svg viewBox="0 0 360 192" width="360" height="192" style={{ position: "absolute", bottom: 0, left: 0 }} aria-hidden>
