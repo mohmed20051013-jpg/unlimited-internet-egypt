@@ -62,6 +62,7 @@ export default function Privacy() {
           أرسل رابط بطاقتك (الرابط الذي يبدأ بـ <span dir="ltr" className="text-ink-muted">/verify/</span>) إلى قناة التواصل{" "}
           {email ? (
             <>
+              {": "}
               <a href={`mailto:${email}`} dir="ltr" className="text-teal-300 underline-offset-4 hover:underline">{email}</a>
             </>
           ) : (
