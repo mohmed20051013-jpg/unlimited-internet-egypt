@@ -16,7 +16,7 @@ BEGIN
   IF NEW.serial IS DISTINCT FROM OLD.serial
      OR NEW.governorate_id IS DISTINCT FROM OLD.governorate_id
      OR NEW.category_id IS DISTINCT FROM OLD.category_id
-     OR NEW.problem IS DISTINCT FROM OLD.problem
+     OR NEW.problems IS DISTINCT FROM OLD.problems
      OR NEW.renewals IS DISTINCT FROM OLD.renewals
      OR NEW.stance IS DISTINCT FROM OLD.stance
      OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN

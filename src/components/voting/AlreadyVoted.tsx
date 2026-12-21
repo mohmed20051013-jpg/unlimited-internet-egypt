@@ -21,8 +21,10 @@ export function AlreadyVoted({ vote }: { vote: ExistingVoteForVisitor }) {
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-start text-[14px]">
         <dt className="text-ink-faint">المحافظة</dt>
         <dd className="text-ink">{vote.governorateAr}</dd>
-        <dt className="text-ink-faint">أبرز مشكلة</dt>
-        <dd className="text-ink">{PROBLEM_LABELS[vote.problem as ProblemKey] ?? vote.problem}</dd>
+        <dt className="text-ink-faint">المشاكل</dt>
+        <dd className="text-ink">
+          {vote.problems.length ? vote.problems.map((k) => PROBLEM_LABELS[k as ProblemKey] ?? k).join(" · ") : "—"}
+        </dd>
         <dt className="text-ink-faint">موقفك</dt>
         <dd className="text-ink">{STANCE_LABELS[vote.stance as StanceKey] ?? vote.stance}</dd>
       </dl>

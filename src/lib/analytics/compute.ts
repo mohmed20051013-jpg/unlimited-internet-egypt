@@ -1,13 +1,19 @@
-import type { ProblemKey, RenewalKey, StanceKey } from "../constants.ts";
+import type { RenewalKey, StanceKey } from "../constants.ts";
 
 export type CubeRow = {
   governorate: string;
   category: string;
-  problem: ProblemKey;
   renewals: RenewalKey;
   stance: StanceKey;
   count: number;
 };
+
+/**
+ * How many participants selected each problem, per governorate scope ("all" = every governorate).
+ * A participant who picked three problems is counted once in each of the three, so the shares can
+ * add up to more than 100% — that is the correct reading of a multi-select question.
+ */
+export type ProblemCount = { scope: string; problem: string; count: number };
 
 export type StatusCounts = {
   RECEIVED: number;
@@ -50,7 +56,10 @@ export type StatsPayload = {
     supportPct: number | null;
   };
   byCategory: Slice[];
+  /** Each problem's share of the participants (not of the answers): the sum can exceed 100%. */
   byProblem: Slice[];
+  /** True when the problem question allows more than one answer, so the UI explains the shares. */
+  problemsMultiSelect: boolean;
   byGovernorate: Slice[];
   byRenewals: Slice[];
   byStance: Slice[];
@@ -86,18 +95,33 @@ export type KeyUniverse = {
  * Pure function: every number is derived from DB-grouped counts. Nothing is invented.
  * `cube` contains ONLY rows of counted statuses; `statuses` is the per-status breakdown.
  */
-export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: KeyUniverse, now: Date, governorate?: string, telegram: { verified: number; unverified: number } = { verified: 0, unverified: 0 }): StatsPayload {
+export function buildStats(
+  cube: CubeRow[],
+  statuses: StatusCounts,
+  universe: KeyUniverse,
+  now: Date,
+  governorate?: string,
+  telegram: { verified: number; unverified: number } = { verified: 0, unverified: 0 },
+  problemCounts: ProblemCount[] = []
+): StatsPayload {
   const rows = governorate ? cube.filter((r) => r.governorate === governorate) : cube;
   const total = rows.reduce((s, r) => s + r.count, 0);
 
   let renewalSum = 0;
-  let exhausted = 0;
   let support = 0;
   for (const r of rows) {
     renewalSum += RENEWAL_NUM[r.renewals] * r.count;
-    if (r.problem === "QUOTA_EXHAUSTED_EARLY") exhausted += r.count;
     if (r.stance === "SUPPORT") support += r.count;
   }
+
+  // Problems are counted per participant, so they come from their own query rather than the cube.
+  const scopeKey = governorate ?? "all";
+  const problemMap = new Map<string, number>(universe.problems.map((k) => [k, 0]));
+  for (const pc of problemCounts) {
+    if (pc.scope !== scopeKey) continue;
+    problemMap.set(pc.problem, (problemMap.get(pc.problem) ?? 0) + pc.count);
+  }
+  const exhausted = problemMap.get("QUOTA_EXHAUSTED_EARLY") ?? 0;
 
   const underReview = statuses.UNDER_REVIEW ?? 0;
   const rejected = statuses.REJECTED ?? 0;
@@ -128,7 +152,8 @@ export function buildStats(cube: CubeRow[], statuses: StatusCounts, universe: Ke
       supportPct: pct(support, total)
     },
     byCategory: tally(rows, (r) => r.category, universe.categories, total),
-    byProblem: tally(rows, (r) => r.problem, universe.problems, total),
+    byProblem: [...problemMap.entries()].map(([key, count]) => ({ key, count, pct: pct(count, total) })),
+    problemsMultiSelect: true,
     byGovernorate: tally(cube, (r) => r.governorate, universe.governorates, cube.reduce((s, r) => s + r.count, 0)),
     byRenewals: tally(rows, (r) => r.renewals, universe.renewals, total),
     byStance: tally(rows, (r) => r.stance, universe.stances, total),

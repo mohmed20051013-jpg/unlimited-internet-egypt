@@ -41,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       createdAt: vote.createdAt,
       governorate: vote.governorate.nameAr,
       category: vote.category.nameAr,
-      problem: vote.problem,
+      problems: vote.problems,
       renewals: vote.renewals,
       stance: vote.stance,
       displayName: vote.displayName,

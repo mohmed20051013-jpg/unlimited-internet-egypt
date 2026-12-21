@@ -16,7 +16,7 @@ type Detail = {
     createdAt: string;
     governorate: string;
     category: string;
-    problem: ProblemKey;
+    problems: ProblemKey[];
     renewals: RenewalKey;
     stance: StanceKey;
     displayName: string | null;
@@ -94,7 +94,7 @@ export function ParticipationDetail({ id, open, onClose, canReview }: { id: stri
               {[
                 ["المحافظة", v.governorate],
                 ["الفئة", v.category],
-                ["أبرز مشكلة", PROBLEM_LABELS[v.problem]],
+                ["المشاكل", v.problems.map((k) => PROBLEM_LABELS[k]).join(" · ")],
                 ["مرات التجديد", RENEWAL_LABELS[v.renewals]],
                 ["الموقف", STANCE_LABELS[v.stance]],
                 ["الاسم المعروض", v.displayName ? `${v.displayName}${v.showNameInGallery ? " (معروض علناً)" : " (غير معروض)"}` : "بدون اسم"],

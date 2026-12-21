@@ -19,7 +19,7 @@ const STEPS = ["البيانات الأساسية", "تفاصيل المعانا
 const DRAFT_KEY = "uie_draft_v2";
 
 /** Only non-identifying answers are kept. The name, the phone and the Turnstile token are never stored. */
-type Draft = { governorate: string; category: string; problem: string; renewals: string; stance: string };
+type Draft = { governorate: string; category: string; problems: string[]; renewals: string; stance: string };
 
 function Choice<T extends string>({
   name, value, current, label, onPick, describedBy
@@ -35,6 +35,25 @@ function Choice<T extends string>({
         onChange={() => onPick(value)}
         className="choice-input"
         aria-describedby={describedBy}
+      />
+      <span className="min-w-0 pt-0.5">{label}</span>
+    </label>
+  );
+}
+
+/** A checkbox option for questions that accept more than one answer. */
+function MultiChoice<T extends string>({
+  name, value, selected, label, onToggle
+}: { name: string; value: T; selected: boolean; label: string; onToggle: (v: T) => void }) {
+  return (
+    <label className="choice" data-checked={selected}>
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        checked={selected}
+        onChange={() => onToggle(value)}
+        className="choice-input"
       />
       <span className="min-w-0 pt-0.5">{label}</span>
     </label>
@@ -57,7 +76,7 @@ export function VoteWizard({ governorates, categories }: Props) {
   const [displayName, setDisplayName] = useState("");
   const [governorate, setGovernorate] = useState("");
   const [category, setCategory] = useState("");
-  const [problem, setProblem] = useState<ProblemKey | "">("");
+  const [problems, setProblems] = useState<ProblemKey[]>([]);
   const [renewals, setRenewals] = useState<RenewalKey | "">("");
   const [stance, setStance] = useState<StanceKey | "">("");
   const [consent, setConsent] = useState(false);
@@ -113,12 +132,12 @@ export function VoteWizard({ governorates, categories }: Props) {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw) as Partial<Draft>;
-      const hasAny = !!(d.governorate || d.category || d.problem || d.renewals || d.stance);
+      const hasAny = !!(d.governorate || d.category || (d.problems && d.problems.length) || d.renewals || d.stance);
       if (hasAny) {
         setDraft(d as Draft);
         // Coming back from Telegram (or reloading) must not restart the wizard: resume on the
         // furthest step the saved answers already satisfy.
-        if (d.governorate && d.category) setStep(d.problem && d.renewals && d.stance ? 2 : 1);
+        if (d.governorate && d.category) setStep(d.problems?.length && d.renewals && d.stance ? 2 : 1);
       }
     } catch {
       /* a corrupt draft is simply ignored */
@@ -127,14 +146,14 @@ export function VoteWizard({ governorates, categories }: Props) {
 
   // Persist non-identifying answers only, and only while the form is in use.
   useEffect(() => {
-    const d: Draft = { governorate, category, problem, renewals, stance };
+    const d: Draft = { governorate, category, problems, renewals, stance };
     try {
-      if (d.governorate || d.category || d.problem || d.renewals || d.stance) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      if (d.governorate || d.category || d.problems.length || d.renewals || d.stance) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
       else sessionStorage.removeItem(DRAFT_KEY);
     } catch {
       /* storage can be disabled; the form still works without a draft */
     }
-  }, [governorate, category, problem, renewals, stance]);
+  }, [governorate, category, problems, renewals, stance]);
 
   const govName = useMemo(() => governorates.find((g) => g.slug === governorate)?.nameAr, [governorates, governorate]);
   const catName = useMemo(() => categories.find((c) => c.slug === category)?.nameAr, [categories, category]);
@@ -149,14 +168,14 @@ export function VoteWizard({ governorates, categories }: Props) {
         if (!nameOk) e.displayName = TWO_NAME_MESSAGE;
       }
       if (index === 1) {
-        if (!problem) e.problem = "اختر المشكلة الأبرز.";
+        if (problems.length === 0) e.problem = "اختر مشكلة واحدة على الأقل — تقدر تختار أكتر من واحدة.";
         if (!renewals) e.renewals = "اختر عدد مرات التجديد.";
         if (!stance) e.stance = "اختر موقفك.";
       }
       if (index === 2 && !consent) e.consent = "الموافقة على معالجة البيانات مطلوبة للمتابعة.";
       return e;
     },
-    [governorate, category, nameOk, problem, renewals, stance, consent]
+    [governorate, category, nameOk, problems, renewals, stance, consent]
   );
 
   const focusFirstError = (e: Record<string, string>) => {
@@ -255,7 +274,7 @@ export function VoteWizard({ governorates, categories }: Props) {
           displayName: displayName.trim() || undefined,
           governorate,
           category,
-          problem,
+          problems,
           renewals,
           stance,
           consentProcessing: consent,
@@ -321,7 +340,8 @@ export function VoteWizard({ governorates, categories }: Props) {
     const catOk = categories.some((c) => c.slug === draft.category);
     if (govOk) setGovernorate(draft.governorate);
     if (catOk) setCategory(draft.category);
-    if (draft.problem && (PROBLEM_KEYS as string[]).includes(draft.problem)) setProblem(draft.problem as ProblemKey);
+    const kept = (draft.problems ?? []).filter((k): k is ProblemKey => (PROBLEM_KEYS as string[]).includes(k));
+    if (kept.length) setProblems(kept);
     if (draft.renewals && draft.renewals in RENEWAL_LABELS) setRenewals(draft.renewals as RenewalKey);
     if (draft.stance && draft.stance in STANCE_LABELS) setStance(draft.stance as StanceKey);
     setDraft(null);
@@ -341,7 +361,7 @@ export function VoteWizard({ governorates, categories }: Props) {
     { label: "الاسم", value: displayName.trim() || "بدون اسم", step: 0 },
     { label: "المحافظة", value: govName ?? "—", step: 0 },
     { label: "الفئة", value: catName ?? "—", step: 0 },
-    { label: "أبرز مشكلة", value: problem ? PROBLEM_LABELS[problem] : "—", step: 1 },
+    { label: "المشاكل", value: problems.length ? problems.map((k) => PROBLEM_LABELS[k]).join(" · ") : "—", step: 1 },
     { label: "مرات التجديد شهرياً", value: renewals ? RENEWAL_LABELS[renewals] : "—", step: 1 },
     { label: "الموقف من إلغاء الباقات", value: stance ? STANCE_LABELS[stance] : "—", step: 1 }
   ];
@@ -501,17 +521,22 @@ export function VoteWizard({ governorates, categories }: Props) {
           {step === 1 && (
             <>
               <fieldset ref={problemRef}>
-                <legend className="label">ما أبرز مشكلة تواجهها مع الباقات المحدودة؟ <span className="text-danger" aria-hidden="true">*</span></legend>
+                <legend className="label">
+                  إيه المشاكل اللي بتقابلك مع الباقات المحدودة؟ <span className="text-danger" aria-hidden="true">*</span>
+                </legend>
+                <p id="problem-hint" className="mb-2 text-[12px] leading-5 text-ink-muted">
+                  تقدر تختار أكتر من مشكلة — اختر كل اللي ينطبق عليك.
+                </p>
                 <div className="grid gap-2">
                   {PROBLEM_KEYS.map((k) => (
-                    <Choice
+                    <MultiChoice
                       key={k}
                       name="problem"
                       value={k}
-                      current={problem}
+                      selected={problems.includes(k)}
                       label={PROBLEM_LABELS[k]}
-                      onPick={(v) => {
-                        setProblem(v);
+                      onToggle={(v) => {
+                        setProblems((prev) => (prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]));
                         if (errors.problem) setErrors((p) => ({ ...p, problem: "" }));
                       }}
                     />

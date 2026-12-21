@@ -13,6 +13,7 @@ export type ProblemKey =
   | "UNFAIR_PRICING"
   | "DEMAND_UNLIMITED"
   | "THROTTLED_SPEED"
+  | "LANDLINE_BILL"
   | "OTHER";
 
 /**
@@ -24,8 +25,11 @@ export const OFFERED_PROBLEM_KEYS: ProblemKey[] = [
   "EXTRA_PACKAGE_COST",
   "UNFAIR_PRICING",
   "DEMAND_UNLIMITED",
+  "LANDLINE_BILL",
   "OTHER"
 ];
+/** A participant can pick several problems; this caps the stored list. */
+export const MAX_PROBLEMS = OFFERED_PROBLEM_KEYS.length;
 export type RenewalKey = "ONE" | "TWO" | "THREE" | "FOUR" | "FIVE_PLUS";
 
 /** Statuses that count in public statistics. UNDER_REVIEW and REJECTED never do. */
@@ -71,6 +75,7 @@ export const PROBLEM_LABELS: Record<ProblemKey, string> = {
   EXTRA_PACKAGE_COST: "تكلفة الباقات الإضافية",
   UNFAIR_PRICING: "سعر الباقات مقارنة بحجم الاستخدام",
   DEMAND_UNLIMITED: "أفضّل باقات غير محدودة",
+  LANDLINE_BILL: "دفع فاتورة التليفون الأرضي كل ٣ شهور رغم إنه مش مستخدم",
   // Legacy label, kept only so rows recorded before the option was retired still render.
   THROTTLED_SPEED: "انخفاض السرعة بعد انتهاء الباقة (خيار قديم)",
   OTHER: "مشكلة أخرى"

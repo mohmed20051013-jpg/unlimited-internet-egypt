@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 
 const prisma = new PrismaClient();
 const flags = { votingOpen: true, maintenance: false, quarantine: false };
-const input = { governorate: "cairo", category: "remote-dev", problem: "QUOTA_EXHAUSTED_EARLY", renewals: "THREE", stance: "SUPPORT", consentProcessing: true, showNameInGallery: false, turnstileToken: "x".repeat(20) } as const;
+const input: Parameters<typeof createVote>[0] = { governorate: "cairo", category: "remote-dev", problems: ["QUOTA_EXHAUSTED_EARLY"], renewals: "THREE", stance: "SUPPORT", consentProcessing: true, showNameInGallery: false, turnstileToken: "x".repeat(20) };
 const ctx = (pid = randomToken(32), key = randomUUID(), fillMs: number | null = 20_000) => ({ participantToken: pid, fillMs, idempotencyKey: key, flags });
 
 before(async () => { await prisma.$executeRaw`TRUNCATE votes, anonymous_participants CASCADE`; });

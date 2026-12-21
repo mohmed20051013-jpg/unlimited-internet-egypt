@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         v.createdAt.toISOString(),
         v.governorate.nameAr,
         v.category.nameAr,
-        PROBLEM_LABELS[v.problem],
+        v.problems.map((k) => PROBLEM_LABELS[k]).join(" | "),
         RENEWAL_LABELS[v.renewals],
         STANCE_LABELS[v.stance],
         STATUS_LABELS[v.status],

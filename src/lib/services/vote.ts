@@ -83,7 +83,7 @@ export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcom
         participantId: participant.id,
         governorateId: gov.id,
         categoryId: cat.id,
-        problem: input.problem,
+        problems: input.problems,
         renewals: input.renewals,
         stance: input.stance,
         displayName: name,
@@ -133,7 +133,8 @@ export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcom
 export type ExistingVoteForVisitor = {
   cardToken: string;
   serial: number;
-  problem: string;
+  /** Every problem this participant selected. */
+  problems: string[];
   governorateAr: string;
   stance: string;
   createdAt: Date;
@@ -147,7 +148,7 @@ export type ExistingVoteForVisitor = {
 export async function findVoteForVisitor(input: { participantToken?: string | null; telegramId?: string | null }): Promise<ExistingVoteForVisitor | null> {
   const select = {
     serial: true,
-    problem: true,
+    problems: true,
     stance: true,
     createdAt: true,
     governorate: { select: { nameAr: true } },
@@ -156,14 +157,14 @@ export async function findVoteForVisitor(input: { participantToken?: string | nu
   try {
     if (input.telegramId) {
       const byTg = await prisma.vote.findUnique({ where: { telegramId: input.telegramId }, select });
-      if (byTg?.card) return { cardToken: byTg.card.publicToken, serial: byTg.serial, problem: byTg.problem, governorateAr: byTg.governorate.nameAr, stance: byTg.stance, createdAt: byTg.createdAt };
+      if (byTg?.card) return { cardToken: byTg.card.publicToken, serial: byTg.serial, problems: byTg.problems, governorateAr: byTg.governorate.nameAr, stance: byTg.stance, createdAt: byTg.createdAt };
     }
     if (input.participantToken) {
       const dedupeHash = hmacHex(env().DEDUPE_HMAC_SECRET, input.participantToken);
       const participant = await prisma.anonymousParticipant.findUnique({ where: { dedupeHash }, select: { id: true } });
       if (participant) {
         const byDevice = await prisma.vote.findFirst({ where: { participantId: participant.id }, select });
-        if (byDevice?.card) return { cardToken: byDevice.card.publicToken, serial: byDevice.serial, problem: byDevice.problem, governorateAr: byDevice.governorate.nameAr, stance: byDevice.stance, createdAt: byDevice.createdAt };
+        if (byDevice?.card) return { cardToken: byDevice.card.publicToken, serial: byDevice.serial, problems: byDevice.problems, governorateAr: byDevice.governorate.nameAr, stance: byDevice.stance, createdAt: byDevice.createdAt };
       }
     }
   } catch (err) {

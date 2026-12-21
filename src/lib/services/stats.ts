@@ -1,6 +1,6 @@
 import { prisma } from "../db/prisma";
 import { cacheGet, cacheSet } from "../cache/redis";
-import { buildStats, type CubeRow, type StatsPayload, type StatusCounts } from "../analytics/compute";
+import { buildStats, type CubeRow, type ProblemCount, type StatsPayload, type StatusCounts } from "../analytics/compute";
 import { CATEGORIES, COUNTED_STATUSES, GOVERNORATES, PROBLEM_KEYS, RENEWAL_KEYS, STANCE_KEYS } from "../constants";
 
 const universe = {
@@ -12,13 +12,13 @@ const universe = {
 };
 
 export const STATS_TTL_SEC = 10;
-type Cube = { cube: CubeRow[]; statuses: StatusCounts; telegram: { verified: number; unverified: number }; at: string };
+type Cube = { cube: CubeRow[]; statuses: StatusCounts; telegram: { verified: number; unverified: number }; problemCounts: ProblemCount[]; at: string };
 
 /** The only place that reads votes for statistics: 4 grouped queries, independent of traffic. */
 export async function computeCubeFromDb(): Promise<Cube> {
   const [rows, statusRows, govs, cats, tgVerified, tgUnverified] = await Promise.all([
     prisma.vote.groupBy({
-      by: ["governorateId", "categoryId", "problem", "renewals", "stance"],
+      by: ["governorateId", "categoryId", "renewals", "stance"],
       where: { status: { in: COUNTED_STATUSES } },
       _count: { _all: true }
     }),
@@ -33,14 +33,23 @@ export async function computeCubeFromDb(): Promise<Cube> {
   const cube: CubeRow[] = rows.map((r) => ({
     governorate: gSlug.get(r.governorateId) ?? "unknown",
     category: cSlug.get(r.categoryId) ?? "unknown",
-    problem: r.problem,
     renewals: r.renewals,
     stance: r.stance,
     count: r._count._all
   }));
+  // Multi-select: one participant counts once per problem they chose, so unnest is the right shape.
+  const problemRows = await prisma.$queryRaw<{ scope: string; problem: string; count: bigint }[]>`
+    SELECT g.slug AS scope, p::text AS problem, count(*) AS count
+    FROM votes v
+    JOIN governorates g ON g.id = v.governorate_id
+    CROSS JOIN unnest(v.problems) AS p
+    WHERE v.status IN ('RECEIVED','AUTO_VERIFIED','VERIFIED')
+    GROUP BY 1, 2
+  `;
+  const problemCounts: ProblemCount[] = problemRows.map((r) => ({ scope: r.scope, problem: r.problem, count: Number(r.count) }));
   const statuses: StatusCounts = { RECEIVED: 0, AUTO_VERIFIED: 0, VERIFIED: 0, UNDER_REVIEW: 0, REJECTED: 0 };
   for (const s of statusRows) statuses[s.status] = s._count._all;
-  return { cube, statuses, telegram: { verified: tgVerified, unverified: tgUnverified }, at: new Date().toISOString() };
+  return { cube, statuses, telegram: { verified: tgVerified, unverified: tgUnverified }, problemCounts, at: new Date().toISOString() };
 }
 
 /** Called by workers/analytics every 10 s: refresh cube, persist snapshot, warm cache. */
@@ -51,34 +60,34 @@ export async function refreshStatsSnapshot(): Promise<StatsPayload> {
     create: { key: "cube", payload: c as never },
     update: { payload: c as never, computedAt: new Date() }
   });
-  await cacheSet("uim:cube2", c, 60);
-  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), undefined, c.telegram);
-  await cacheSet("uim:stats:all", payload, 60);
+  await cacheSet("uim:cube3", c, 60);
+  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), undefined, c.telegram, c.problemCounts ?? []);
+  await cacheSet("uim:stats:all:v3", payload, 60);
   return payload;
 }
 
 async function getCube(): Promise<Cube> {
-  const cached = await cacheGet<Cube>("uim:cube2");
+  const cached = await cacheGet<Cube>("uim:cube3");
   if (cached) return cached;
   const row = await prisma.aggregatedStatistic.findUnique({ where: { key: "cube" } });
   if (row && Date.now() - row.computedAt.getTime() < 120_000) {
     const c = row.payload as unknown as Cube;
-    await cacheSet("uim:cube2", c, STATS_TTL_SEC);
+    await cacheSet("uim:cube3", c, STATS_TTL_SEC);
     return c;
   }
   const c = await computeCubeFromDb(); // fallback when no worker is running
-  await cacheSet("uim:cube2", c, STATS_TTL_SEC);
+  await cacheSet("uim:cube3", c, STATS_TTL_SEC);
   return c;
 }
 
 /** Public stats. The visitor path never queries votes directly: Redis → snapshot row → (fallback) grouped query. */
 export async function getStats(scope: string = "all"): Promise<StatsPayload> {
-  const key = `uim:stats:${scope}`;
+  const key = `uim:stats:${scope}:v3`;
   const hit = await cacheGet<StatsPayload>(key);
   if (hit) return hit;
   const c = await getCube();
   const gov = scope === "all" ? undefined : scope;
-  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), gov, c.telegram);
+  const payload = buildStats(c.cube, c.statuses, universe, new Date(c.at), gov, c.telegram, c.problemCounts ?? []);
   await cacheSet(key, payload, STATS_TTL_SEC);
   return payload;
 }

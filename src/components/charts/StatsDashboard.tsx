@@ -164,7 +164,7 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Kpi label="تأييد إلغاء الباقات المحدودة" value={pctValue(s.kpis.supportPct)} note={pctNote()} />
-            <Kpi label={PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY} value={pctValue(s.kpis.exhaustedEarlyPct)} note={pctNote("اختاروها كأبرز مشكلة")} />
+            <Kpi label={PROBLEM_LABELS.QUOTA_EXHAUSTED_EARLY} value={pctValue(s.kpis.exhaustedEarlyPct)} note={pctNote("اختاروها من ضمن المشاكل")} />
           </div>
           {s.smallSample && (
             <div className="rounded-xl border border-warn-border bg-warn-bg px-4 py-3 text-[13px] leading-6 text-warn">
@@ -244,8 +244,11 @@ export function StatsDashboard({ initial, initialTab }: { initial: StatsPayload;
         <EmptyCard />
       ) : (
         <div className="space-y-4">
-          <Section title="أبرز مشكلة أو مطلب" sub={`نسبة كل اختيار ${sampleLine}`}>
-            <Donut data={s.byProblem} label={(k) => PROBLEM_LABELS[k as ProblemKey]} colors={DONUT_COLORS} />
+          <Section
+            title="المشاكل والمطالب"
+            sub={`نسبة كل مشكلة من عدد المشاركين ${sampleLine} — كل مشارك يقدر يختار أكتر من مشكلة، فمجموع النسب ممكن يعدي 100%`}
+          >
+            <BarList data={s.byProblem} label={(k) => PROBLEM_LABELS[k as ProblemKey]} emptyText="لا توجد مشاركات محتسبة بعد" />
           </Section>
           <Section title="الموقف من إلغاء الباقات" sub={`نسبة كل موقف ${sampleLine}`}>
             <Donut data={s.byStance} label={(k) => STANCE_LABELS[k as StanceKey]} colors={["#2DD4BF", "#F26D6D", "#C9A54A"]} />

@@ -118,7 +118,7 @@ export default async function Participations({
                   </td>
                   <td>{r.governorate.nameAr}</td>
                   <td className="text-ink-muted">{r.category.nameAr}</td>
-                  <td className="text-ink-muted">{PROBLEM_LABELS[r.problem]}</td>
+                  <td className="text-ink-muted">{r.problems.map((k) => PROBLEM_LABELS[k]).join(" · ")}</td>
                   <td className="text-ink-muted">{STANCE_LABELS[r.stance]}</td>
                   <td className={r.riskScore >= 50 ? "tnum text-danger" : "tnum text-ink-muted"}>{r.riskScore}</td>
                   <td className="whitespace-nowrap text-[12px] text-ink-faint" dir="ltr">

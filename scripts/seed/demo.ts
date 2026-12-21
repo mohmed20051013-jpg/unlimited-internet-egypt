@@ -66,7 +66,7 @@ for (let i = 0; i < N; i++) {
         participantId: p.id,
         governorateId: govMap.get(gov)!,
         categoryId: catMap.get(cat)!,
-        problem: pick(problems) as any,
+        problems: [pick(problems) as any],
         renewals: pick(renewals) as any,
         stance: pick(stances) as any,
         displayName: name,

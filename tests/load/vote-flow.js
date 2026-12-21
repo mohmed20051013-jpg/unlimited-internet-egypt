@@ -36,7 +36,7 @@ export default function () {
   if (init.status !== 200) return;
   const key = init.json("idempotencyKey");
   sleep(S === "repeat" ? 0 : 5); // human fill time (risk rule requires >= 4 s)
-  const body = JSON.stringify({ governorate: "cairo", category: "remote-dev", problem: "QUOTA_EXHAUSTED_EARLY", renewals: "THREE", stance: "SUPPORT", consentProcessing: true, showNameInGallery: false, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" });
+  const body = JSON.stringify({ governorate: "cairo", category: "remote-dev", problems: ["QUOTA_EXHAUSTED_EARLY"], renewals: "THREE", stance: "SUPPORT", consentProcessing: true, showNameInGallery: false, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" });
   const res = http.post(`${BASE}/api/vote`, body, { headers: { "Content-Type": "application/json", Origin: BASE, "X-Requested-With": "uie", "Idempotency-Key": key, "X-Forwarded-For": ip } });
   check(res, { "vote handled (201/409/429)": (r) => [201, 409, 429].includes(r.status) });
 }

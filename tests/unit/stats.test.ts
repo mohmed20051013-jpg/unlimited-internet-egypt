@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildStats, pct, type CubeRow } from "../../src/lib/analytics/compute.ts";
+import { buildStats, pct, type CubeRow, type ProblemCount } from "../../src/lib/analytics/compute.ts";
 import { GOVERNORATES, CATEGORIES, PROBLEM_KEYS, RENEWAL_KEYS, STANCE_KEYS } from "../../src/lib/constants.ts";
 
 const universe = {
@@ -38,14 +38,24 @@ test("empty database yields zeros and nulls (no invented numbers)", () => {
 });
 
 const cube: CubeRow[] = [
-  { governorate: "cairo", category: "remote-dev", problem: "QUOTA_EXHAUSTED_EARLY", renewals: "THREE", stance: "SUPPORT", count: 6 },
-  { governorate: "cairo", category: "student-researcher", problem: "EXTRA_PACKAGE_COST", renewals: "TWO", stance: "SUPPORT", count: 2 },
-  { governorate: "giza", category: "household", problem: "UNFAIR_PRICING", renewals: "FIVE_PLUS", stance: "UNSURE", count: 1 },
-  { governorate: "dakahlia", category: "household", problem: "OTHER", renewals: "ONE", stance: "OPPOSE", count: 1 }
+  { governorate: "cairo", category: "remote-dev", renewals: "THREE", stance: "SUPPORT", count: 6 },
+  { governorate: "cairo", category: "student-researcher", renewals: "TWO", stance: "SUPPORT", count: 2 },
+  { governorate: "giza", category: "household", renewals: "FIVE_PLUS", stance: "UNSURE", count: 1 },
+  { governorate: "dakahlia", category: "household", renewals: "ONE", stance: "OPPOSE", count: 1 }
+];
+
+/** Multi-select: the same participant can appear under several problems. */
+const problemCounts: ProblemCount[] = [
+  { scope: "all", problem: "QUOTA_EXHAUSTED_EARLY", count: 6 },
+  { scope: "all", problem: "EXTRA_PACKAGE_COST", count: 3 },
+  { scope: "all", problem: "UNFAIR_PRICING", count: 1 },
+  { scope: "all", problem: "OTHER", count: 1 },
+  { scope: "cairo", problem: "QUOTA_EXHAUSTED_EARLY", count: 5 },
+  { scope: "cairo", problem: "EXTRA_PACKAGE_COST", count: 2 }
 ];
 
 test("KPIs are exact functions of the counts", () => {
-  const s = buildStats(cube, { RECEIVED: 1, AUTO_VERIFIED: 8, VERIFIED: 1 }, universe, NOW);
+  const s = buildStats(cube, { RECEIVED: 1, AUTO_VERIFIED: 8, VERIFIED: 1 }, universe, NOW, undefined, undefined, problemCounts);
   assert.equal(s.totals.counted, 10);
   assert.equal(s.totals.received + s.totals.autoVerified + s.totals.verified, 10);
   // "all" also carries the excluded rows, so the two numbers can never be confused again.
@@ -61,13 +71,18 @@ test("KPIs are exact functions of the counts", () => {
   assert.equal(s.byStance.find((x) => x.key === "UNSURE")?.count, 1);
   assert.equal(s.byGovernorate.find((x) => x.key === "cairo")?.count, 8);
   assert.equal(s.byGovernorate.find((x) => x.key === "cairo")?.pct, 80);
-  for (const group of [s.byCategory, s.byProblem, s.byRenewals, s.byStance, s.byGovernorate]) {
+  for (const group of [s.byCategory, s.byRenewals, s.byStance, s.byGovernorate]) {
     assert.equal(group.reduce((a, x) => a + x.count, 0), 10);
   }
+  // Multi-select shares are of participants, so they can add up to more than 100%.
+  assert.equal(s.byProblem.find((x) => x.key === "EXTRA_PACKAGE_COST")?.count, 3);
+  assert.equal(s.byProblem.find((x) => x.key === "EXTRA_PACKAGE_COST")?.pct, 30);
+  assert.ok(s.byProblem.reduce((a, x) => a + x.count, 0) > 10);
+  assert.equal(s.problemsMultiSelect, true);
 });
 
 test("governorate scope filters marginals but keeps the national map", () => {
-  const s = buildStats(cube, { RECEIVED: 0, AUTO_VERIFIED: 10, VERIFIED: 0 }, universe, NOW, "cairo");
+  const s = buildStats(cube, { RECEIVED: 0, AUTO_VERIFIED: 10, VERIFIED: 0 }, universe, NOW, "cairo", undefined, problemCounts);
   assert.equal(s.totals.counted, 8);
   assert.equal(s.kpis.supportPct, 100);
   assert.equal(s.byGovernorate.find((x) => x.key === "giza")?.count, 1);

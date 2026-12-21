@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, GOVERNORATES, PROBLEM_KEYS, RENEWAL_KEYS, STANCE_KEYS } from "../constants";
+import { CATEGORIES, GOVERNORATES, MAX_PROBLEMS, PROBLEM_KEYS, RENEWAL_KEYS, STANCE_KEYS } from "../constants";
 import { isTwoPartName, TWO_NAME_MESSAGE } from "./name";
 import { checkDisplayName, NAME_REJECTED_MESSAGE } from "./name-policy";
 
@@ -24,7 +24,12 @@ export const voteSchema = z
     displayName: nameSchema.optional(),
     governorate: z.enum(tuple(GOVERNORATES.map((g) => g.slug))),
     category: z.enum(tuple(CATEGORIES.map((c) => c.slug))),
-    problem: z.enum(tuple(PROBLEM_KEYS)),
+    /** One or more problems; a participant may pick several. Duplicates are dropped. */
+    problems: z
+      .array(z.enum(tuple(PROBLEM_KEYS)))
+      .min(1, { message: "اختر مشكلة واحدة على الأقل." })
+      .max(MAX_PROBLEMS)
+      .transform((list) => [...new Set(list)]),
     renewals: z.enum(tuple(RENEWAL_KEYS)),
     stance: z.enum(tuple(STANCE_KEYS)),
     consentProcessing: z.literal(true, { message: "الموافقة على معالجة البيانات مطلوبة" }),

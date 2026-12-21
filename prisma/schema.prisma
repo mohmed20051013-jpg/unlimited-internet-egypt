@@ -30,6 +30,7 @@ enum Problem {
   UNFAIR_PRICING
   DEMAND_UNLIMITED
   THROTTLED_SPEED
+  LANDLINE_BILL
   OTHER
 }
 
@@ -111,7 +112,8 @@ model Vote {
   participantId     String              @map("participant_id") @db.Uuid
   governorateId     Int                 @map("governorate_id")
   categoryId        Int                 @map("category_id")
-  problem           Problem
+  /// Every problem the participant selected, in the order they picked them. At least one.
+  problems          Problem[]
   renewals          RenewalBucket
   stance            Stance
   displayName       String?             @map("display_name") @db.VarChar(40)
