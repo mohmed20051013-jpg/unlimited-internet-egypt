@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CardActions } from "@/components/cards/CardActions";
+import type { MemberCardProps } from "@/components/cards/MemberCard";
 import { TurnstileWidget } from "../security/TurnstileWidget";
 import { TelegramLogin, telegramIsRequired } from "../auth/TelegramLogin";
 import { StatusMessage } from "../ui/Feedback";
@@ -70,6 +72,14 @@ export function VoteWizard({ governorates, categories }: Props) {
   const [ready, setReady] = useState(false);
   const [telegramConnected, setTelegramConnected] = useState(false);
   /** Set only after the visitor actually tries to submit from outside Egypt. Nothing appears before that. */
+  const [cardView, setCardView] = useState<{
+    token: string;
+    card: MemberCardProps;
+    shareUrl: string;
+    canVerifyPhone: boolean;
+    verified: boolean;
+    shared: boolean;
+  } | null>(null);
   const [phoneGate, setPhoneGate] = useState<{ state: "idle" | "waiting" | "verified" | "error"; token?: string; deepLink?: string; message?: string } | null>(null);
   const phonePoll = useRef<ReturnType<typeof setInterval> | null>(null);
   const [initError, setInitError] = useState<string | null>(null);
@@ -264,6 +274,12 @@ export function VoteWizard({ governorates, categories }: Props) {
         } catch {
           /* ignore */
         }
+        // The card appears here, in place: no reload, no scroll jump.
+        const d = await apiFetch<{ token?: string; card: MemberCardProps; shareUrl: string; canVerifyPhone: boolean; verified: boolean; shared: boolean }>(`/api/cards/${body.token}/data`);
+        if (d.ok) {
+          setCardView({ ...d.data, token: body.token });
+          return;
+        }
         router.push(`/card/${body.token}`);
         return;
       }
@@ -328,6 +344,26 @@ export function VoteWizard({ governorates, categories }: Props) {
     { label: "مرات التجديد شهرياً", value: renewals ? RENEWAL_LABELS[renewals] : "—", step: 1 },
     { label: "الموقف من إلغاء الباقات", value: stance ? STANCE_LABELS[stance] : "—", step: 1 }
   ];
+
+  if (cardView) {
+    return (
+      <div className="mx-auto w-full max-w-2xl">
+        <div className="mb-6 text-center">
+          <span className="badge-success mx-auto">تم استلام مشاركتك</span>
+          <h2 className="h2 mt-3">شكراً لمشاركتك</h2>
+          <p className="mt-2 text-[14px] leading-7 text-ink-muted">هذه بطاقتك الرقمية. احفظها وشاركها مع من يهمه الأمر.</p>
+        </div>
+        <CardActions
+          token={cardView.token}
+          card={cardView.card}
+          shareUrl={cardView.shareUrl}
+          canVerifyPhone={cardView.canVerifyPhone}
+          verified={cardView.verified}
+          shared={cardView.shared}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-2xl">
