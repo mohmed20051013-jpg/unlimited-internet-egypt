@@ -1,5 +1,8 @@
 export const SITE_NAME = "إنترنت غير محدود في مصر";
 export const HASHTAG = "#انترنت_غير_محدود_في_مصر";
+/** One share message for every path (Telegram, WhatsApp, X, native share, copy). The link is added at the end. */
+export const SHARE_TEXT =
+  "الباقة بتخلص قبل آخر الشهر عند ناس كتير في مصر، والحملة دي بتطالب بإنترنت غير محدود. كل تصويت بيفرق في توصيل المطلب.";
 export const CONSENT_VERSION = "2026-12";
 
 export type StatusKey = "RECEIVED" | "AUTO_VERIFIED" | "VERIFIED" | "UNDER_REVIEW" | "REJECTED";

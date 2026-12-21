@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { MemberCard, type MemberCardProps } from "./MemberCard";
 import { PhoneVerify } from "./PhoneVerify";
-import { HASHTAG } from "@/lib/constants";
+import { HASHTAG, SHARE_TEXT, SITE_NAME } from "@/lib/constants";
 
 type Props = { card: MemberCardProps; token: string; shareUrl: string; canVerifyPhone: boolean; verified: boolean; shared: boolean };
 
@@ -71,7 +71,7 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
       const dataUrl = await render(2);
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], "uie-card.png", { type: "image/png" });
-      const data: ShareData = { title: "إنترنت غير محدود في مصر", text: HASHTAG, url: shareUrl };
+      const data: ShareData = { title: SITE_NAME, text: shareBody, url: shareUrl };
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ ...data, files: [file] });
       else if (navigator.share) await navigator.share(data);
       else {
@@ -89,15 +89,16 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setMsg("تم نسخ الرابط");
+      await navigator.clipboard.writeText(`${shareBody}\n${shareUrl}`);
+      setMsg("تم نسخ النص والرابط");
       void markShared();
     } catch {
-      setMsg("تعذر النسخ. انسخ الرابط يدوياً: " + shareUrl);
+      setMsg("تعذر النسخ. انسخ النص يدوياً: " + shareBody + " " + shareUrl);
     }
   }
 
-  const text = encodeURIComponent(`شاركت في حملة «إنترنت غير محدود في مصر» ${HASHTAG}`);
+  const shareBody = `${SHARE_TEXT} ${HASHTAG}`;
+  const text = encodeURIComponent(shareBody);
   const u = encodeURIComponent(shareUrl);
   const links = [
     { name: "فيسبوك", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
@@ -122,7 +123,7 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
         <button className={`btn-secondary${shared ? " !border-teal-500/50 !text-teal-200" : ""}`} disabled={busy} onClick={nativeShare}>
           {shared ? "تمت المشاركة ✓" : "مشاركة"}
         </button>
-        <button className="btn-secondary" onClick={copy}>{shared ? "نسخ الرابط مرة أخرى" : "نسخ رابط البطاقة"}</button>
+        <button className="btn-secondary" onClick={copy}>{shared ? "نسخ النص مرة أخرى" : "نسخ النص والرابط"}</button>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         {links.map((l) => (
