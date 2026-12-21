@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/client/api";
 
 export const telegramConfigured = () => !!process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
@@ -29,6 +29,23 @@ export function useTelegramStatus() {
  */
 export function TelegramLogin({ onStatus }: { onStatus?: (connected: boolean) => void }) {
   const { status, refresh } = useTelegramStatus();
+  const poll = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => () => { if (poll.current) clearInterval(poll.current); }, []);
+
+  /** Telegram opens in a popup, so the page never navigates and keeps its place and scroll. */
+  function openPopup() {
+    window.open("/api/telegram/start?popup=1", "uie-telegram-auth", "width=520,height=700,menubar=no,toolbar=no");
+    if (poll.current) clearInterval(poll.current);
+    const started = Date.now();
+    poll.current = setInterval(() => {
+      void refresh();
+      if (Date.now() - started > 120000 && poll.current) {
+        clearInterval(poll.current);
+        poll.current = null;
+      }
+    }, 1500);
+  }
 
   useEffect(() => {
     if (status) onStatus?.(status.connected);
@@ -59,15 +76,23 @@ export function TelegramLogin({ onStatus }: { onStatus?: (connected: boolean) =>
         <span className="text-[13px] text-ink-muted">
           {telegramIsRequired() ? "المشاركة تتطلب حساب تيليجرام:" : "تسجيل الدخول بتيليجرام (اختياري، يزيد مستوى التوثيق):"}
         </span>
-        <a href="/api/telegram/start" className="btn-secondary btn-sm" onClick={() => setTimeout(() => void refresh(), 1500)}>
+        <button type="button" className="btn-secondary btn-sm" onClick={openPopup}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.9 12.9 2.4 11.5c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1.1z" />
           </svg>
           الدخول بتيليجرام
+        </button>
+        <a
+          href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}?start=card`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-secondary btn-sm"
+        >
+          استقبل بطاقتك على تيليجرام
         </a>
       </div>
       <p className="text-[11px] leading-5 text-ink-faint">
-        سيتم فتح صفحة تيليجرام الرسمية ثم العودة إلى هنا. لا نحتفظ باسمك أو رقمك — معرّف الحساب فقط لمنع التصويت مرتين.
+        هتفتح نافذة تيليجرام صغيرة وتقفل لوحدها وترجع لنفس مكانك في الصفحة. لا نحتفظ باسمك أو رقمك — معرّف الحساب فقط لمنع التصويت مرتين.
       </p>
     </div>
   );

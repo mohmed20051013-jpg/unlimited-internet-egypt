@@ -24,7 +24,7 @@ export const ScaledCard = forwardRef<HTMLDivElement, { card: MemberCardProps; ma
   }, [max]);
 
   return (
-    <div ref={boxRef} style={{ width: "100%", maxWidth: max }}>
+    <div ref={boxRef} style={{ width: "100%", maxWidth: max, overflow: "hidden" }}>
       <div style={{ width: 360 * scale, height: 480 * scale, margin: "0 auto" }}>
         <div style={{ width: 360, height: 480, transform: `scale(${scale})`, transformOrigin: "top left" }}>
           <MemberCard ref={ref} {...card} />

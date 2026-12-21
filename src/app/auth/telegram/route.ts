@@ -33,10 +33,11 @@ export async function GET(req: Request) {
     return back("error");
   }
 
+  const popup = /(?:^|;\s*)uim_tg_popup=1/.test(req.headers.get("cookie") || "");
   const nextRaw = (req.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith("uim_tg_next="));
   const stored = nextRaw ? decodeURIComponent(nextRaw.slice("uim_tg_next=".length)) : "";
   const target = stored.startsWith("/") && !stored.startsWith("//") ? stored : "";
-  const res = target
+  const res = popup ? popupClose(check.ok) : target
     ? NextResponse.redirect(new URL(`${target}${target.includes("?") ? "&" : "?"}tg=ok`, siteUrl()), { status: 303, headers: { "Cache-Control": "no-store" } })
     : back("ok");
   res.cookies.set("uim_tg_next", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
@@ -51,4 +52,14 @@ export async function GET(req: Request) {
   res.cookies.set(TELEGRAM_NAME_COOKIE, encodeURIComponent(check.displayName), { httpOnly: false, secure, sameSite: "lax", path: "/", maxAge: TELEGRAM_BINDING_TTL_SEC });
   await logSecurityEvent({ type: "TELEGRAM_AUTH_OK", severity: "INFO", path: "/auth/telegram" });
   return res;
+}
+
+/** The popup's last page: it closes itself and the page behind it keeps its place and its scroll. */
+function popupClose(ok: boolean) {
+  const html = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تيليجرام</title>
+<body style="font-family:system-ui;background:#081221;color:#F5F8FB;display:grid;place-items:center;height:100vh;margin:0">
+<p>${ok ? "تم التوثيق، جاري الرجوع…" : "تعذر التوثيق، اقفل النافذة وحاول تاني."}</p>
+<script>setTimeout(function(){ if(window.opener){window.close();} else {location.replace("/vote");} }, ok?600:2500);</script>
+</body></html>`;
+  return new NextResponse(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

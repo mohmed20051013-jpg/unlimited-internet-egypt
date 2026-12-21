@@ -10,8 +10,13 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!telegramEnabled()) return apiError("telegram_disabled", "تسجيل الدخول بتيليجرام غير مفعّل", 404);
   const url = telegramAuthUrl(env().TELEGRAM_BOT_TOKEN as string, siteUrl());
-  const next = new URL(req.url).searchParams.get("next") || "";
+  const params = new URL(req.url).searchParams;
+  const next = params.get("next") || "";
+  const popup = params.get("popup") === "1";
   const res = NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "no-store" } });
+  if (popup) {
+    res.cookies.set("uim_tg_popup", "1", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
+  }
   if (next.startsWith("/") && !next.startsWith("//")) {
     res.cookies.set("uim_tg_next", next.slice(0, 200), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
   }
