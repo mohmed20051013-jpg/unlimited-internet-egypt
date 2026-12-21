@@ -1,15 +1,23 @@
 import { z } from "zod";
 import { CATEGORIES, GOVERNORATES, PROBLEM_KEYS, RENEWAL_KEYS, STANCE_KEYS } from "../constants";
 import { isTwoPartName, TWO_NAME_MESSAGE } from "./name";
+import { checkDisplayName, NAME_REJECTED_MESSAGE } from "./name-policy";
 
 const tuple = <T extends string>(arr: readonly T[]) => arr as unknown as [T, ...T[]];
 
 const nameSchema = z
   .string()
   .trim()
-  .max(40, "الاسم يجب ألا يزيد عن 40 حرفاً")
-  .refine((v) => !/[<>{}\u0000-\u001f]/.test(v), "الاسم يحتوي على رموز غير مسموحة")
-  .refine((v) => v.length === 0 || isTwoPartName(v), TWO_NAME_MESSAGE);
+  .max(40, NAME_REJECTED_MESSAGE)
+  .superRefine((v, ctx) => {
+    if (v.length === 0) return; // the name is optional; the card prints a fallback
+    const check = checkDisplayName(v);
+    if (!check.ok) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: NAME_REJECTED_MESSAGE });
+      return;
+    }
+    if (!isTwoPartName(v)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: TWO_NAME_MESSAGE });
+  });
 
 export const voteSchema = z
   .object({

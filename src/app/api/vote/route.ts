@@ -37,6 +37,10 @@ export async function POST(req: Request) {
 
     const parsed = voteSchema.safeParse(raw);
     if (!parsed.success) {
+      const nameIssues = parsed.error.issues.filter((i) => i.path[0] === "displayName").map((i) => i.message);
+      if (nameIssues.length) {
+        await logSecurityEvent({ type: "NAME_REJECTED", severity: "INFO", ipHash: ipHash(req), path, detail: { reason: nameIssues[0].slice(0, 60) } });
+      }
       await logSecurityEvent({ type: "VALIDATION_FAILED", severity: "INFO", ipHash: ipHash(req), path });
       return json({ ok: false, code: "validation", message: "راجع البيانات المدخلة", fields: parsed.error.flatten().fieldErrors }, 400);
     }
