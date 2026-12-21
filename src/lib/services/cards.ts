@@ -46,5 +46,6 @@ export async function qrDataUrl(token: string): Promise<string> {
 
 /** What the card says about the stance. Only SUPPORT gets the official wording. */
 export function stanceLine(s: CardData["stance"]): string {
-  return s === "SUPPORT" ? "مؤيد لإنترنت غير محدود" : "مشارك في الاستطلاع";
+  void s;
+  return "مشارك في الاستطلاع";
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
-import { MemberCard, type MemberCardProps } from "./MemberCard";
+import { type MemberCardProps } from "./MemberCard";
+import { ScaledCard } from "./ScaledCard";
 import { PhoneVerify } from "./PhoneVerify";
 import { HASHTAG, SHARE_TEXT, SITE_NAME } from "@/lib/constants";
 
@@ -35,21 +36,6 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(1);
-
-  /** Fits the fixed 360x480 card inside narrow phones (320px) instead of letting it scroll sideways.
-      The scale lives on a wrapper, never on the card node, so the PNG export stays 360x480 at 2x/3x. */
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const measure = () => setFit(Math.min(1, el.clientWidth / 360));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   /** Records the first share on the server so the button stays "shared" after a refresh or a new visit. */
   async function markShared() {
@@ -133,13 +119,7 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
 
   return (
     <div className="flex flex-col items-center gap-8">
-      <div ref={wrapRef} style={{ width: "100%", maxWidth: 360 }}>
-        <div style={{ width: 360 * fit, height: 480 * fit, margin: "0 auto" }}>
-          <div style={{ width: 360, height: 480, transform: `scale(${fit})`, transformOrigin: "top left" }}>
-            <MemberCard ref={ref} {...card} />
-          </div>
-        </div>
-      </div>
+      <ScaledCard ref={ref} card={card} max={480} />
 
       <div className="flex flex-wrap justify-center gap-3">
         <button className="btn-primary" disabled={busy} onClick={() => download(3)}>تحميل بجودة عالية</button>

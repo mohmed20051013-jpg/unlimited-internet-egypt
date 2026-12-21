@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LiveCounter } from "@/components/home/LiveCounter";
-import { MemberCard } from "@/components/cards/MemberCard";
+import { ScaledCard } from "@/components/cards/ScaledCard";
 import { getGrowth, getStats } from "@/lib/services/stats";
 import { HASHTAG } from "@/lib/constants";
 
@@ -56,14 +56,17 @@ export default async function Home() {
         </div>
 
         <div className="flex min-w-0 flex-col items-center gap-3">
-          <div className="card-preview w-full max-w-[360px] overflow-hidden rounded-[26px]">
-            <MemberCard
-              name="اسم المشارك"
-              governorate="المحافظة"
-              serial={null}
-              stanceText="مؤيد لإنترنت غير محدود"
-              status="SAMPLE"
-              dateText="نموذج توضيحي"
+          <div className="w-full" style={{ maxWidth: 480 }}>
+            <ScaledCard
+              card={{
+                name: "اسم المشارك",
+                governorate: "المحافظة",
+                serial: null,
+                stanceText: "مشارك في الاستطلاع",
+                status: "SAMPLE",
+                dateText: "نموذج توضيحي"
+              }}
+              max={480}
             />
           </div>
           <p className="text-xs text-ink-faint">هكذا ستبدو بطاقتك بعد المشاركة (نموذج توضيحي)</p>
