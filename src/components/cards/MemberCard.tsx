@@ -129,7 +129,7 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
       {p.qrDataUrl && (
         <div style={{ position: "absolute", left: 24, bottom: 24, background: "#FFFFFF", borderRadius: 4, padding: 0, lineHeight: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.qrDataUrl} alt="رمز التحقق من البطاقة" width={76} height={76} />
+          <img src={p.qrDataUrl} alt="رمز التحقق من البطاقة" width={120} height={120} style={{ display: "block", borderRadius: 4 }} />
         </div>
       )}
       <div
@@ -137,7 +137,7 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
           position: "absolute",
           right: 24,
           bottom: 24,
-          width: 200,
+          width: 176,
           boxSizing: "border-box",
           background: "rgba(6,14,26,.94)",
           border: "1px solid rgba(45,212,191,.25)",
@@ -147,7 +147,7 @@ export const MemberCard = forwardRef<HTMLDivElement, MemberCardProps>(function M
         }}
       >
         <div style={{ color: "rgba(245,248,251,.8)", fontSize: 12, lineHeight: 1.4 }}>{p.dateText}</div>
-        <div style={{ color: TEAL, fontSize: 13, fontWeight: 700, lineHeight: 1.5, marginTop: 2, whiteSpace: "nowrap" }}>{HASHTAG}</div>
+        <div style={{ color: TEAL, fontSize: 12, fontWeight: 700, lineHeight: 1.5, marginTop: 2, whiteSpace: "nowrap" }}>{HASHTAG}</div>
       </div>
     </div>
   );
