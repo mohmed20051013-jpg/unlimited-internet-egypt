@@ -27,8 +27,8 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
     void (async () => {
       try {
         const dataUrl = await render(2);
-        const saved = await fetch(`/api/cards/${token}/card-image`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: dataUrl });
-        if (saved.ok) await fetch(`/api/cards/${token}/notify`, { method: "POST" });
+        const saved = await fetch(`/api/cards/${token}/card-image`, { method: "POST", headers: { "Content-Type": "text/plain", "x-requested-with": "uie" }, body: dataUrl });
+        if (saved.ok) await fetch(`/api/cards/${token}/notify`, { method: "POST", headers: { "x-requested-with": "uie" } });
       } catch {
         /* the card still works without the bot message */
       }
