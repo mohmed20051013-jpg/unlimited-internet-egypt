@@ -17,7 +17,7 @@ export function BarList({ data, label, limit, emptyText = "لا توجد بيا�
       {shown.map((r) => (
         <li key={r.key}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-[13px]">
-            <span className="min-w-0 truncate text-ink">{label(r.key)}</span>
+            <span className="min-w-0 leading-6 text-ink" title={label(r.key)}>{label(r.key)}</span>
             <span className="tnum shrink-0 text-ink-muted">
               {fmt(r.count)}
               <span className="mx-1 text-ink-faint">·</span>
