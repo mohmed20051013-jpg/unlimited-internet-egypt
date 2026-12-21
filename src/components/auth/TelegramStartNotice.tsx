@@ -21,16 +21,6 @@ export function TelegramStartNotice() {
     })();
   }, []);
 
-  // Screenshot aid only: set NEXT_PUBLIC_TG_NOTICE_PREVIEW=1 and ?tgnotice=1 to see the notice without a Telegram login.
-  const preview =
-    process.env.NEXT_PUBLIC_TG_NOTICE_PREVIEW === "1" &&
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("tgnotice") === "1";
-
-  if (preview) {
-    return <Notice botUsername={process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME as string} />;
-  }
-
   if (!state?.telegram || state.chat !== "no" || !state.botUsername) return null;
   return <Notice botUsername={state.botUsername} />;
 }
