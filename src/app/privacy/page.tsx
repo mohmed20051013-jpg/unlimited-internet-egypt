@@ -59,9 +59,11 @@ export default function Privacy() {
 
         <h2>كيف تطلب الحذف</h2>
         <p>
-          أرسل رابط بطاقتك (الرابط الذي يبدأ بـ <span dir="ltr" className="text-ink-muted">/verify/</span>) إلى قناة التواصل
+          أرسل رابط بطاقتك (الرابط الذي يبدأ بـ <span dir="ltr" className="text-ink-muted">/verify/</span>) إلى قناة التواصل{" "}
           {email ? (
-            <>: <a href={`mailto:${email}`} dir="ltr">{email}</a></>
+            <>
+              <a href={`mailto:${email}`} dir="ltr" className="text-teal-300 underline-offset-4 hover:underline">{email}</a>
+            </>
           ) : (
             <>، وهي قيد التجهيز قبل الإطلاق. حتى تفعيلها، تُقبل الطلبات عبر هاشتاج الحملة المعلن في الموقع.</>
           )}{" "}
