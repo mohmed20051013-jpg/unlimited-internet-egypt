@@ -12,7 +12,6 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [botBlocked, setBotBlocked] = useState(false);
   const [shared, setShared] = useState(sharedInitially);
   /**
    * Renders this card once in the voter's own browser and hands it to the server, so the bot can
@@ -30,12 +29,8 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
       try {
         const dataUrl = await render(2);
         const saved = await fetch(`/api/cards/${token}/card-image`, { method: "POST", headers: { "Content-Type": "text/plain", "x-requested-with": "uie" }, body: dataUrl });
-        if (saved.ok) {
-          const n = await fetch(`/api/cards/${token}/notify`, { method: "POST", headers: { "x-requested-with": "uie" } });
-          const sent = (await n.json().catch(() => null)) as { ok?: boolean; result?: { sent?: boolean; errorCode?: number; description?: string } } | null;
-          // "chat not found": the bot cannot message this account until they press Start themselves.
-          if (sent && sent.ok === false && /chat not found/i.test(sent.result?.description ?? "")) setBotBlocked(true);
-        }
+        // The send is best effort and silent: a failure is logged on the server, never shown here.
+        if (saved.ok) await fetch(`/api/cards/${token}/notify`, { method: "POST", headers: { "x-requested-with": "uie" } });
       } catch {
         /* the card still works without the bot message */
       }
@@ -136,36 +131,14 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
         <button className="btn-secondary" onClick={copy}>{shared ? "نسخ النص مرة أخرى" : "نسخ النص والرابط"}</button>
       </div>
       {process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME && (
-        botBlocked ? (
-          <div className="w-full max-w-md rounded-xl border border-warn-border bg-warn-bg p-4 text-center">
-            <p className="flex items-center justify-center gap-2 text-[14px] font-bold text-ink">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true">
-                <path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L6.9 12.9 2.4 11.5c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1.1z" />
-              </svg>
-              البوت مش قادر يبعتلك البطاقة
-            </p>
-            <p className="mt-1.5 text-[13px] leading-6 text-ink-muted">
-              تيليجرام مش بيسمح لأي بوت يبعت لك قبل ما تبدأ المحادثة بنفسك. افتح البوت واضغط «Start» مرة واحدة، وبعدها هتوصلك البطاقة.
-            </p>
-            <a
-              href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}?start=card`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary btn-sm mt-3"
-            >
-              افتح @{process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME} واضغط Start
-            </a>
-          </div>
-        ) : (
-          <a
-            href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}?start=card`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary btn-sm"
-          >
-            استقبل بطاقتك على تيليجرام
-          </a>
-        )
+        <a
+          href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}?start=card`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-secondary btn-sm"
+        >
+          استقبل بطاقتك على تيليجرام
+        </a>
       )}
       <div className="flex flex-wrap justify-center gap-3">
         {links.map((l) => (
