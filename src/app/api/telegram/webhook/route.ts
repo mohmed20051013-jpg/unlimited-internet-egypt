@@ -4,6 +4,8 @@ import { hmacHex } from "@/lib/security/tokens";
 import { isEgyptianPhone, maskPhone, normalizePhone } from "@/lib/phone";
 import { completeChallenge, getChallenge } from "@/lib/services/phone-challenge";
 import { logSecurityEvent } from "@/lib/security/events";
+import { getCardImage } from "@/lib/services/card-image-store";
+import { verifyUrl } from "@/lib/services/cards";
 
 export const dynamic = "force-dynamic";
 
@@ -72,10 +74,34 @@ export async function POST(req: Request) {
     return Response.json({ ok: true });
   }
 
-  // Bare /start (the "start the bot" link on the card page): open a chat so the bot can send the card later.
-  if (/^\/start(?:@\w+)?\s*$/.test((msg.text || "").trim())) {
-    await send(token, chatId, "أهلاً بك في بوت استطلاع «إنترنت غير محدود في مصر». من هنا توصلك بطاقتك بعد المشاركة، ومنها تقدر تشاركها.");
-    return Response.json({ ok: true });
+  // /start (the "start the bot" link on the card page). Opens the chat, and sends the card right
+  // away when this Telegram account already has a participation.
+  if (/^\/start/.test((msg.text || "").trim())) {
+    const vote = await prisma.vote.findFirst({
+      where: { telegramId: String(fromId ?? "") },
+      select: { id: true, serial: true, displayName: true }
+    });
+    const card = vote ? await prisma.publicCard.findUnique({ where: { voteId: vote.id }, select: { publicToken: true } }) : null;
+    const cardToken = card?.publicToken ?? null;
+    if (!cardToken) {
+      await send(token, chatId, "أهلاً بك في بوت استطلاع «إنترنت غير محدود في مصر». بعد ما تشارك في الاستطلاع، بطاقتك توصلك هنا تلقائياً.");
+      return Response.json({ ok: true });
+    }
+    const image = await getCardImage(cardToken);
+    const link = verifyUrl(cardToken);
+    const text = `أهلاً بك من جديد${vote?.displayName ? " يا " + vote.displayName : ""} 🎉\nدي بطاقتك: ${link}`;
+    if (image) {
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("photo", `${env().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/api/cards/${cardToken}/image`);
+      form.append("caption", text);
+      const ok = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: form, signal: AbortSignal.timeout(10000) })
+        .then((r) => r.json())
+        .catch(() => null);
+      if (ok?.ok) return Response.json({ ok: true, sent: "card" });
+    }
+    await send(token, chatId, text);
+    return Response.json({ ok: true, sent: "text" });
   }
 
   // Contact shared

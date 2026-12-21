@@ -14,6 +14,38 @@ export async function POST(req: Request) {
     const me = await fetch(`https://api.telegram.org/bot${bot}/getMe`, { signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null);
     return Response.json({ me, publicUsername: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? null });
   }
+  if (url.searchParams.get("webhook")) {
+    const info = await fetch(`https://api.telegram.org/bot${bot}/getWebhookInfo`, { signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null);
+    return Response.json({ info });
+  }
+  if (url.searchParams.get("setwebhook")) {
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    if (!secret) return Response.json({ ok: false, error: "no webhook secret in env" }, { status: 400 });
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+    const body = new FormData();
+    body.append("url", `${site}/api/telegram/webhook`);
+    body.append("secret_token", secret);
+    body.append("allowed_updates", JSON.stringify(["message"]));
+    const res = await fetch(`https://api.telegram.org/bot${bot}/setWebhook`, { method: "POST", body, signal: AbortSignal.timeout(10000) })
+      .then((x) => x.json())
+      .catch(() => null);
+    return Response.json({ set: res });
+  }
+  if (url.searchParams.get("simulate")) {
+    const chat = url.searchParams.get("chat") || "1";
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+    if (!secret) return Response.json({ ok: false, error: "no webhook secret" }, { status: 400 });
+    const update = { update_id: Date.now(), message: { message_id: 1, chat: { id: Number(chat), type: "private" }, from: { id: Number(chat) }, text: "/start card" } };
+    const res = await fetch(`${site}/api/telegram/webhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-telegram-bot-api-secret-token": secret },
+      body: JSON.stringify(update),
+      signal: AbortSignal.timeout(15000)
+    }).catch(() => null);
+    const text = res ? await res.text().catch(() => "") : "";
+    return Response.json({ status: res?.status ?? null, body: text.slice(0, 200) });
+  }
   if (url.searchParams.get("updates")) {
     const up = await fetch(`https://api.telegram.org/bot${bot}/getUpdates?limit=20`, { signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null);
     const rows = Array.isArray(up?.result)
