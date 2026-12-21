@@ -60,7 +60,7 @@ SELECT count(*) FROM admin_roles;        -- 4
 
 ## V2 — قبل الإطلاق
 
-1. `NEXT_PUBLIC_CONTACT_EMAIL` — الافتراضي في `.env.example` هو `werty152873@gmail.com`
+1. `NEXT_PUBLIC_CONTACT_EMAIL` — الافتراضي في `.env.example` هو `contact.netbilahdoud@gmail.com`
    (بريد شغّال ومحوّل). تستخدمه صفحتا الخصوصية والشروط لطلبات الحذف.
 2. `NEXT_PUBLIC_SITE_URL=https://netbilahdoud.us.ci` — يُستخدم في الروابط و`assertSameOrigin`،
    فلازم يطابق النطاق الفعلي وإلا رُفضت كل طلبات POST.
