@@ -34,7 +34,7 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="container-page grid items-center gap-10 pb-8 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-14 lg:pt-20">
+      <section className="container-page grid items-center gap-10 pb-8 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(340px,480px)] lg:gap-14 lg:pb-14 lg:pt-20">
         <div className="min-w-0 max-w-full">
           <p className="eyebrow">{HASHTAG}</p>
           <h1 className="h1 mt-3">نحو باقات إنترنت تلبي احتياجات المستخدمين في مصر</h1>

@@ -24,9 +24,10 @@ export const ScaledCard = forwardRef<HTMLDivElement, { card: MemberCardProps; ma
   }, [max]);
 
   return (
-    <div ref={boxRef} style={{ width: "100%", maxWidth: max, overflow: "hidden" }}>
-      <div style={{ width: 360 * scale, height: 480 * scale, margin: "0 auto" }}>
-        <div style={{ width: 360, height: 480, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+    <div ref={boxRef} style={{ width: "100%", maxWidth: max }}>
+      {/* Centred origin: an RTL parent would otherwise push a left-origin scale off its column. */}
+      <div style={{ height: 480 * scale, display: "flex", justifyContent: "center" }}>
+        <div style={{ width: 360, height: 480, flex: "0 0 auto", transform: `scale(${scale})`, transformOrigin: "top center" }}>
           <MemberCard ref={ref} {...card} />
         </div>
       </div>
