@@ -6,6 +6,7 @@ import { CardActions } from "@/components/cards/CardActions";
 import type { MemberCardProps } from "@/components/cards/MemberCard";
 import { TurnstileWidget } from "../security/TurnstileWidget";
 import { TelegramLogin, telegramIsRequired } from "../auth/TelegramLogin";
+import { TelegramStartNotice } from "../auth/TelegramStartNotice";
 import { StatusMessage } from "../ui/Feedback";
 import { isTwoPartName, TWO_NAME_MESSAGE } from "@/lib/validation/name";
 import { PROBLEM_KEYS, PROBLEM_LABELS, RENEWAL_LABELS, STANCE_LABELS, type ProblemKey, type RenewalKey, type StanceKey } from "@/lib/constants";
@@ -418,6 +419,11 @@ export function VoteWizard({ governorates, categories }: Props) {
         </div>
 
         <h2 ref={stepTitleRef} tabIndex={-1} className="sr-only">{STEPS[step]}</h2>
+
+        {/* Telegram users who never pressed Start would finish the survey and get no card message. */}
+        <div className="mb-6 empty:mb-0">
+          <TelegramStartNotice />
+        </div>
 
         <div key={step} className="animate-fade-up space-y-6">
           {step === 0 && (
