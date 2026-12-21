@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "./constants";
 
-const OG_IMAGE = { url: "/brand/og-default.png", width: 1200, height: 630, alt: SITE_NAME };
+const OG_IMAGE = { url: "/brand/og-default-v2.png", width: 1200, height: 630, alt: SITE_NAME };
 
 /**
  * Per-page social metadata. Without this, every page inherits the layout's openGraph object and

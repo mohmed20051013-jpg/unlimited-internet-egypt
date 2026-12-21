@@ -11,8 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   if (!card || card.status === "REJECTED") return base;
   return {
     ...base,
-    openGraph: { title: "بطاقة مشاركة في استطلاع «إنترنت غير محدود في مصر»", images: [{ url: `/api/og/${token}`, width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", images: [`/api/og/${token}`] }
+    openGraph: { title: "بطاقة مشاركة في استطلاع «إنترنت غير محدود في مصر»", images: [{ url: `/api/og/${token}?v=2`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", images: [`/api/og/${token}?v=2`] }
   };
 }
 

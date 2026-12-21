@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 let cached: Buffer | null = null;
 
 export async function GET() {
-  if (!cached) cached = await readFile(path.join(process.cwd(), "public", "brand", "og-default.png"));
+  if (!cached) cached = await readFile(path.join(process.cwd(), "public", "brand", "og-default-v2.png"));
   return new Response(new Uint8Array(cached), {
     headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400, immutable" }
   });
