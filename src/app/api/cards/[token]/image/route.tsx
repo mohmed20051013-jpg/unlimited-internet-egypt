@@ -8,6 +8,15 @@ export const dynamic = "force-dynamic";
 
 /** The card as a PNG, so the Telegram bot can send the voter their card image. */
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
+  try {
+    return await build(params);
+  } catch (err) {
+    console.error("[card-image]", (err as Error).message);
+    return new Response(`image error: ${(err as Error).message}`.slice(0, 300), { status: 500 });
+  }
+}
+
+async function build(params: Promise<{ token: string }>) {
   const { token } = await params;
   const card = await getCardByToken(token);
   if (!card) return new Response("not found", { status: 404 });
