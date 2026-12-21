@@ -128,3 +128,46 @@ export async function createVote(input: VoteInput, ctx: Ctx): Promise<VoteOutcom
     throw err;
   }
 }
+
+
+export type ExistingVoteForVisitor = {
+  cardToken: string;
+  serial: number;
+  problem: string;
+  governorateAr: string;
+  stance: string;
+  createdAt: Date;
+};
+
+/**
+ * The visitor's own participation, looked up on the server. The browser cookie only identifies the
+ * device; a Telegram-bound visitor is matched by account, so clearing cookies does not make the
+ * site pretend they have not voted.
+ */
+export async function findVoteForVisitor(input: { participantToken?: string | null; telegramId?: string | null }): Promise<ExistingVoteForVisitor | null> {
+  const select = {
+    serial: true,
+    problem: true,
+    stance: true,
+    createdAt: true,
+    governorate: { select: { nameAr: true } },
+    card: { select: { publicToken: true } }
+  } as const;
+  try {
+    if (input.telegramId) {
+      const byTg = await prisma.vote.findUnique({ where: { telegramId: input.telegramId }, select });
+      if (byTg?.card) return { cardToken: byTg.card.publicToken, serial: byTg.serial, problem: byTg.problem, governorateAr: byTg.governorate.nameAr, stance: byTg.stance, createdAt: byTg.createdAt };
+    }
+    if (input.participantToken) {
+      const dedupeHash = hmacHex(env().DEDUPE_HMAC_SECRET, input.participantToken);
+      const participant = await prisma.anonymousParticipant.findUnique({ where: { dedupeHash }, select: { id: true } });
+      if (participant) {
+        const byDevice = await prisma.vote.findFirst({ where: { participantId: participant.id }, select });
+        if (byDevice?.card) return { cardToken: byDevice.card.publicToken, serial: byDevice.serial, problem: byDevice.problem, governorateAr: byDevice.governorate.nameAr, stance: byDevice.stance, createdAt: byDevice.createdAt };
+      }
+    }
+  } catch (err) {
+    console.error("[vote] visitor lookup failed", (err as Error).message);
+  }
+  return null;
+}

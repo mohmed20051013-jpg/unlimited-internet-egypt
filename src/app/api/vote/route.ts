@@ -97,7 +97,7 @@ export async function POST(req: Request) {
     if (outcome.kind === "phone_used") return apiError("phone_used", "هذا الرقم مستخدم في مشاركة أخرى. كل رقم مصري يُحتسب مرة واحدة.", 409);
     if (outcome.kind === "duplicate") {
       await logSecurityEvent({ type: "DUPLICATE_VOTE", severity: "INFO", ipHash: ipHash(req), path });
-      return json({ ok: false, code: "already_voted", message: "سبق تسجيل مشاركتك من هذا المتصفح", token: outcome.token }, 409);
+      return json({ ok: false, code: "already_voted", message: "صوتك مسجّل بالفعل — هذه بطاقتك", token: outcome.token }, 409);
     }
     return json({ ok: true, token: outcome.token, serial: outcome.serial, status: outcome.status, replayed: outcome.kind === "replayed" }, outcome.kind === "created" ? 201 : 200);
   } catch (err) {
