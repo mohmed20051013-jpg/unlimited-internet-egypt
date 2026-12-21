@@ -45,6 +45,17 @@ export async function notifyVoterOfCard(input: {
   }
   const body = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string; error_code?: number };
   if (body.ok) return { sent: true };
+  // The card image can fail (Telegram could not fetch it); the words still matter, so retry as text.
+  if (body.error_code === 400 && !/chat not found/i.test(body.description ?? "")) {
+    const retry = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: input.chatId, text: caption, parse_mode: "HTML" }),
+      signal: AbortSignal.timeout(10000)
+    }).catch(() => null);
+    const retryBody = retry ? ((await retry.json().catch(() => ({}))) as { ok?: boolean }) : {};
+    if (retryBody.ok) return { sent: true, description: `photo failed: ${body.description ?? ""}` };
+  }
   await logSecurityEvent({
     type: "TELEGRAM_NOTIFY_FAILED",
     severity: "WARN",

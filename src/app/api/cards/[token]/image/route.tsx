@@ -40,10 +40,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
           <div style={{ fontSize: 22, color: "rgba(245,248,251,.7)" }}>بطاقة مشاركة</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 34, lineHeight: 1.9 }}>
-          <div>{label("الاسم:")}{card.name || "مشاركة بدون اسم"}</div>
-          <div>{label("المحافظة:")}{card.governorateAr}</div>
-          <div>{label("الترتيب:")}{card.serial === null ? "—" : `#${card.serial}`}</div>
-          <div>{label("الحالة:")}{stanceLine(card.stance)}</div>
+          <div style={{ display: "flex", flexDirection: "row" }}>{label("الاسم:")}{card.name || "مشاركة بدون اسم"}</div>
+          <div style={{ display: "flex", flexDirection: "row" }}>{label("المحافظة:")}{card.governorateAr}</div>
+          <div style={{ display: "flex", flexDirection: "row" }}>{label("الترتيب:")}{card.serial === null ? "—" : `#${card.serial}`}</div>
+          <div style={{ display: "flex", flexDirection: "row" }}>{label("الحالة:")}{stanceLine(card.stance)}</div>
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
           <img src={qr} width={260} height={260} style={{ background: "#fff", borderRadius: 8 }} />
