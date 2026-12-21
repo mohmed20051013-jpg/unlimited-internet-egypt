@@ -125,6 +125,16 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
         </button>
         <button className="btn-secondary" onClick={copy}>{shared ? "نسخ النص مرة أخرى" : "نسخ النص والرابط"}</button>
       </div>
+      {process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME && (
+        <a
+          href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}?start=card`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[13px] font-semibold text-teal-200 underline decoration-teal-500/40 underline-offset-4"
+        >
+          استقبل بطاقتك على تيليجرام — ابدأ البوت
+        </a>
+      )}
       <div className="flex flex-wrap justify-center gap-3">
         {links.map((l) => (
           <a

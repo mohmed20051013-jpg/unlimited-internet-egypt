@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { env, telegramRequired } from "@/lib/env";
 import { readTelegramBinding } from "@/lib/telegram";
+import { notifyVoterOfCard } from "@/lib/services/telegram-notify";
 import { isOutsideEgypt, requestCountry } from "@/lib/country";
 import { PHONE_COOKIE, readPhoneBinding } from "@/lib/phone-binding";
 import { TELEGRAM_NAME_COOKIE } from "@/lib/telegram";
@@ -98,6 +99,11 @@ export async function POST(req: Request) {
     if (outcome.kind === "duplicate") {
       await logSecurityEvent({ type: "DUPLICATE_VOTE", severity: "INFO", ipHash: ipHash(req), path });
       return json({ ok: false, code: "already_voted", message: "صوتك مسجّل بالفعل — هذه بطاقتك", token: outcome.token }, 409);
+    }
+    // The bot sends the voter their card. Telegram refuses anyone who never started the bot;
+    // that is logged, never shown to the voter, and the card page offers a "start the bot" link.
+    if (outcome.kind === "created" && telegramId) {
+      await notifyVoterOfCard({ chatId: telegramId, token: outcome.token, name: formData.displayName, serial: outcome.serial }).catch(() => undefined);
     }
     return json({ ok: true, token: outcome.token, serial: outcome.serial, status: outcome.status, replayed: outcome.kind === "replayed" }, outcome.kind === "created" ? 201 : 200);
   } catch (err) {
