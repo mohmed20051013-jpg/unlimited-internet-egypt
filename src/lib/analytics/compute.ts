@@ -118,7 +118,8 @@ export function buildStats(
   const scopeKey = governorate ?? "all";
   const problemMap = new Map<string, number>(universe.problems.map((k) => [k, 0]));
   for (const pc of problemCounts) {
-    if (pc.scope !== scopeKey) continue;
+    // Rows arrive per governorate; the national view adds every governorate together.
+    if (scopeKey !== "all" && pc.scope !== scopeKey) continue;
     problemMap.set(pc.problem, (problemMap.get(pc.problem) ?? 0) + pc.count);
   }
   const exhausted = problemMap.get("QUOTA_EXHAUSTED_EARLY") ?? 0;

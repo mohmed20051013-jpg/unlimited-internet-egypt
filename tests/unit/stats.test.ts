@@ -46,12 +46,11 @@ const cube: CubeRow[] = [
 
 /** Multi-select: the same participant can appear under several problems. */
 const problemCounts: ProblemCount[] = [
-  { scope: "all", problem: "QUOTA_EXHAUSTED_EARLY", count: 6 },
-  { scope: "all", problem: "EXTRA_PACKAGE_COST", count: 3 },
-  { scope: "all", problem: "UNFAIR_PRICING", count: 1 },
-  { scope: "all", problem: "OTHER", count: 1 },
-  { scope: "cairo", problem: "QUOTA_EXHAUSTED_EARLY", count: 5 },
-  { scope: "cairo", problem: "EXTRA_PACKAGE_COST", count: 2 }
+  { scope: "cairo", problem: "QUOTA_EXHAUSTED_EARLY", count: 6 },
+  { scope: "cairo", problem: "EXTRA_PACKAGE_COST", count: 2 },
+  { scope: "dakahlia", problem: "EXTRA_PACKAGE_COST", count: 1 },
+  { scope: "giza", problem: "UNFAIR_PRICING", count: 1 },
+  { scope: "dakahlia", problem: "OTHER", count: 1 }
 ];
 
 test("KPIs are exact functions of the counts", () => {
@@ -77,7 +76,8 @@ test("KPIs are exact functions of the counts", () => {
   // Multi-select shares are of participants, so they can add up to more than 100%.
   assert.equal(s.byProblem.find((x) => x.key === "EXTRA_PACKAGE_COST")?.count, 3);
   assert.equal(s.byProblem.find((x) => x.key === "EXTRA_PACKAGE_COST")?.pct, 30);
-  assert.ok(s.byProblem.reduce((a, x) => a + x.count, 0) > 10);
+  // 6 + 3 + 1 + 1 = 11 answers from 10 participants: the shares add up past 100%, by design.
+  assert.equal(s.byProblem.reduce((a, x) => a + x.count, 0), 11);
   assert.equal(s.problemsMultiSelect, true);
 });
 
@@ -86,6 +86,9 @@ test("governorate scope filters marginals but keeps the national map", () => {
   assert.equal(s.totals.counted, 8);
   assert.equal(s.kpis.supportPct, 100);
   assert.equal(s.byGovernorate.find((x) => x.key === "giza")?.count, 1);
+  assert.equal(s.byProblem.find((x) => x.key === "QUOTA_EXHAUSTED_EARLY")?.count, 6);
+  assert.equal(s.byProblem.find((x) => x.key === "QUOTA_EXHAUSTED_EARLY")?.pct, 75);
+  assert.equal(s.byProblem.find((x) => x.key === "OTHER")?.count, 0);
 });
 
 test("pct rounding and zero denominator", () => {
