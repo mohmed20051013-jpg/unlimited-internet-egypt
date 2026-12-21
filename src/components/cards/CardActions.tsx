@@ -118,8 +118,8 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <button className="btn-primary" disabled={busy} onClick={() => download(3)}>تحميل PNG (3x)</button>
-        <button className="btn-secondary" disabled={busy} onClick={() => download(2)}>تحميل PNG (2x)</button>
+        <button className="btn-primary" disabled={busy} onClick={() => download(3)}>تحميل بجودة عالية</button>
+        <button className="btn-secondary" disabled={busy} onClick={() => download(2)}>تحميل</button>
         <button className={`btn-secondary${shared ? " !border-teal-500/50 !text-teal-200" : ""}`} disabled={busy} onClick={nativeShare}>
           {shared ? "تمت المشاركة ✓" : "مشاركة"}
         </button>
