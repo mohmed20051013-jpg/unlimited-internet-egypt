@@ -12,6 +12,30 @@ export function CardActions({ card, token, shareUrl, canVerifyPhone, verified, s
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [shared, setShared] = useState(sharedInitially);
+  /**
+   * Renders this card once in the voter's own browser and hands it to the server, so the bot can
+   * send the card image. Runs once per session; the server sends at most one message per card.
+   */
+  useEffect(() => {
+    const key = `uim:cardimg:${token}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    void (async () => {
+      try {
+        const dataUrl = await render(2);
+        const saved = await fetch(`/api/cards/${token}/card-image`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: dataUrl });
+        if (saved.ok) await fetch(`/api/cards/${token}/notify`, { method: "POST" });
+      } catch {
+        /* the card still works without the bot message */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
   const wrapRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
 
