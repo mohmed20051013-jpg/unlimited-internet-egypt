@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { getCardByToken } from "@/lib/services/cards";
 import { notifyVoterOfCard } from "@/lib/services/telegram-notify";
+import { cacheGet } from "@/lib/cache/redis";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,10 @@ export async function POST(req: Request) {
     }).catch(() => null);
     const text = res ? await res.text().catch(() => "") : "";
     return Response.json({ status: res?.status ?? null, body: text.slice(0, 200) });
+  }
+  if (url.searchParams.get("last")) {
+    const last = await cacheGet("uim:tg:last");
+    return Response.json({ last });
   }
   if (url.searchParams.get("updates")) {
     const up = await fetch(`https://api.telegram.org/bot${bot}/getUpdates?limit=20`, { signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null);

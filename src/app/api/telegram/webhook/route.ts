@@ -6,6 +6,7 @@ import { completeChallenge, getChallenge } from "@/lib/services/phone-challenge"
 import { logSecurityEvent } from "@/lib/security/events";
 import { getCardImage } from "@/lib/services/card-image-store";
 import { verifyUrl } from "@/lib/services/cards";
+import { cacheSet } from "@/lib/cache/redis";
 
 export const dynamic = "force-dynamic";
 
@@ -48,13 +49,28 @@ export async function POST(req: Request) {
   }
 
   const update = (await req.json().catch(() => null)) as
-    | { message?: { chat?: { id?: number }; from?: { id?: number }; text?: string; contact?: { phone_number?: string; user_id?: number } } }
+    | {
+        message?: {
+          chat?: { id?: number };
+          from?: { id?: number; username?: string; first_name?: string };
+          text?: string;
+          contact?: { phone_number?: string; user_id?: number };
+        };
+      }
     | null;
   const msg = update?.message;
   const chatId = msg?.chat?.id;
   const fromId = msg?.from?.id;
   const token = env().TELEGRAM_BOT_TOKEN as string;
   if (!msg || !chatId) return Response.json({ ok: true });
+
+  // Diagnostic only (readable from the cron test route with ?last=1): the last account that talked
+  // to the bot, so a "chat not found" can be traced to a different Telegram account. No phone, no name.
+  await cacheSet(
+    "uim:tg:last",
+    { chatId, fromId: fromId ?? null, username: msg.from?.username ?? null, text: (msg.text ?? "").slice(0, 40), at: new Date().toISOString() },
+    6 * 3600
+  );
 
   // /start ph_<token>
   const start = /^\/start(?:@\w+)?\s+ph_([A-Za-z0-9_-]{32})/.exec(msg.text || "");
