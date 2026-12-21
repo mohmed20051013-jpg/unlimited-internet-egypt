@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       const ok = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: form, signal: AbortSignal.timeout(10000) })
         .then((r) => r.json())
         .catch(() => null);
-      if (ok?.ok) return Response.json({ ok: true, sent: "card" });
+      if (ok?.ok) return Response.json({ ok: true, sent: "card", delivered: true });
     }
     await send(token, chatId, text);
     return Response.json({ ok: true, sent: "text" });
