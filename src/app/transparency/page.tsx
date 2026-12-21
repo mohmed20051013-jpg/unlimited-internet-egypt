@@ -63,7 +63,7 @@ export default function Transparency() {
       </section>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/about" className="btn-secondary btn-sm">عن الحملة والمنهجية</Link>
+        <Link href="/about" className="btn-secondary btn-sm">عن الاستطلاع والمنهجية</Link>
         <Link href="/privacy" className="btn-ghost btn-sm">سياسة الخصوصية</Link>
       </div>
     </article>

@@ -21,7 +21,7 @@ export function Footer() {
               { href: "/vote", label: "شارك في الاستطلاع" },
               { href: "/statistics", label: "الإحصائيات" },
               { href: "/participants", label: "معرض المشاركين" },
-              { href: "/about", label: "عن الحملة والمنهجية" }
+              { href: "/about", label: "عن الاستطلاع والمنهجية" }
             ].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-ink-muted hover:text-ink">{l.label}</Link>

@@ -2,7 +2,7 @@ export const SITE_NAME = "إنترنت غير محدود في مصر";
 export const HASHTAG = "#انترنت_غير_محدود_في_مصر";
 /** One share message for every path (Telegram, WhatsApp, X, native share, copy). The link is added at the end. */
 export const SHARE_TEXT =
-  "الباقة بتخلص قبل آخر الشهر عند ناس كتير في مصر، والحملة دي بتطالب بإنترنت غير محدود. كل تصويت بيفرق في توصيل المطلب.";
+  "أشارك في استطلاع آراء مستخدمي الإنترنت في مصر حول ساعات الباقات ومعدلات الاستهلاك الشهري وتكلفة الباقات الإضافية. شارك تجربتك من هنا:";
 export const CONSENT_VERSION = "2026-12";
 
 export type StatusKey = "RECEIVED" | "AUTO_VERIFIED" | "VERIFIED" | "UNDER_REVIEW" | "REJECTED";
@@ -67,10 +67,10 @@ export const STANCE_LABELS: Record<StanceKey, string> = {
 };
 
 export const PROBLEM_LABELS: Record<ProblemKey, string> = {
-  QUOTA_EXHAUSTED_EARLY: "الباقة لا تكفي شهرًا كاملًا ولا نصفه",
-  EXTRA_PACKAGE_COST: "ارتفاع تكلفة الباقات الإضافية",
-  UNFAIR_PRICING: "عدم عدالة سعر الباقات",
-  DEMAND_UNLIMITED: "أطالب بالإنترنت غير محدود",
+  QUOTA_EXHAUSTED_EARLY: "الباقة تنتهي قبل نهاية الشهر",
+  EXTRA_PACKAGE_COST: "تكلفة الباقات الإضافية",
+  UNFAIR_PRICING: "سعر الباقات مقارنة بحجم الاستخدام",
+  DEMAND_UNLIMITED: "أفضّل باقات غير محدودة",
   // Legacy label, kept only so rows recorded before the option was retired still render.
   THROTTLED_SPEED: "انخفاض السرعة بعد انتهاء الباقة (خيار قديم)",
   OTHER: "مشكلة أخرى"

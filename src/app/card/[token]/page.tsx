@@ -18,7 +18,7 @@ export default async function CardPage({ params }: { params: Promise<{ token: st
       <div className="mb-8 text-center">
         <span className="badge-success mx-auto">تم استلام مشاركتك</span>
         <h1 className="h2 mt-3">شكراً لمشاركتك</h1>
-        <p className="mt-2 text-[14px] leading-7 text-ink-muted">هذه بطاقتك الرقمية. احفظها وشاركها لتدعم الحملة.</p>
+        <p className="mt-2 text-[14px] leading-7 text-ink-muted">هذه بطاقتك الرقمية. احفظها وشاركها مع من يهمه الأمر.</p>
       </div>
       <CardActions
         token={card.token}

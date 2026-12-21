@@ -45,7 +45,7 @@ export default async function ReportsPage() {
       </div>
 
       <header className="hidden print:block">
-        <h1 className="text-lg font-bold">تقرير حملة «إنترنت غير محدود في مصر»</h1>
+        <h1 className="text-lg font-bold">تقرير استطلاع «إنترنت غير محدود في مصر»</h1>
         <p className="text-[13px]">آخر تحديث للأرقام: {updated}</p>
       </header>
 
@@ -75,7 +75,7 @@ export default async function ReportsPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {table("الفئات", s.byCategory, (k) => CATEGORIES.find((c) => c.slug === k)?.nameAr ?? k)}
-        {table("المشاكل والمطالب", s.byProblem, (k) => PROBLEM_LABELS[k as ProblemKey])}
+        {table("المشاكل والآراء", s.byProblem, (k) => PROBLEM_LABELS[k as ProblemKey])}
         {table("الموقف", s.byStance, (k) => STANCE_LABELS[k as StanceKey])}
         {table("مرات التجديد", s.byRenewals, (k) => RENEWAL_LABELS[k as RenewalKey])}
         {table("المحافظات", s.byGovernorate, (k) => GOVERNORATES.find((g) => g.slug === k)?.nameAr ?? k)}

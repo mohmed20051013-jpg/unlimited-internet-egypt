@@ -12,7 +12,7 @@ const NAV = [
   { href: "/vote", label: "شارك" },
   { href: "/statistics", label: "الإحصائيات" },
   { href: "/participants", label: "المشاركون" },
-  { href: "/about", label: "عن الحملة" }
+  { href: "/about", label: "عن الاستطلاع" }
 ] as const;
 
 function Brand() {

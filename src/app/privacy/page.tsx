@@ -32,7 +32,7 @@ export default function Privacy() {
 
         <h2>لماذا نحتاج كل بند</h2>
         <ul>
-          <li>الإجابات: لتكوين الإحصاءات التي هي غرض الحملة.</li>
+          <li>الإجابات: لتكوين الإحصاءات التي هي غرض الاستطلاع.</li>
           <li>معرّف المتصفح المستعار: لمنع التصويت المتكرر من نفس الجهاز.</li>
           <li>الاسم: اختياري، ويظهر على بطاقتك، ولا يُعرض علناً إلا بموافقة منفصلة.</li>
           <li>بصمة الهاتف: لمنع استخدام الرقم نفسه في أكثر من مشاركة، عند اختيار التوثيق.</li>
@@ -41,7 +41,7 @@ export default function Privacy() {
 
         <h2>مدة الاحتفاظ</h2>
         <ul>
-          <li>المشاركات: تبقى ما دامت الحملة قائمة، أو حتى تطلب حذفها.</li>
+          <li>المشاركات: تبقى ما دام الاستطلاع قائماً، أو حتى تطلب حذفها.</li>
           <li>السجل الأمني: {process.env.SECURITY_EVENT_RETENTION_DAYS || "90"} يوماً افتراضياً، ثم يُحذف تلقائياً.</li>
           <li>جلسات الإدارة المنتهية: تُحذف بعد انتهاء صلاحيتها.</li>
           <li>رموز التحقق النصية المنتهية: تُحذف بعد انتهاء صلاحيتها وبعد انقضاء نافذة منع التكرار.</li>
@@ -66,7 +66,7 @@ export default function Privacy() {
               {email}
             </a>
           ) : (
-            <> هاشتاج الحملة <span className="font-semibold text-ink">{HASHTAG}</span> مع كلمة «حذف».</>
+            <> هاشتاج الاستطلاع <span className="font-semibold text-ink">{HASHTAG}</span> مع كلمة «حذف».</>
           )}
         </p>
 
@@ -78,7 +78,7 @@ export default function Privacy() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/about" className="btn-secondary btn-sm">عن الحملة والمنهجية</Link>
+        <Link href="/about" className="btn-secondary btn-sm">عن الاستطلاع والمنهجية</Link>
         <Link href="/terms" className="btn-ghost btn-sm">شروط الاستخدام</Link>
       </div>
       <p className="mt-6 text-[11px] leading-5 text-ink-faint">{SITE_NAME}</p>

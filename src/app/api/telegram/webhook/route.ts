@@ -74,7 +74,7 @@ export async function POST(req: Request) {
 
   // Bare /start (the "start the bot" link on the card page): open a chat so the bot can send the card later.
   if (/^\/start(?:@\w+)?\s*$/.test((msg.text || "").trim())) {
-    await send(token, chatId, "أهلاً بك في بوت حملة «إنترنت غير محدود في مصر». من هنا توصلك بطاقتك بعد المشاركة، ومنها تقدر تشاركها.");
+    await send(token, chatId, "أهلاً بك في بوت استطلاع «إنترنت غير محدود في مصر». من هنا توصلك بطاقتك بعد المشاركة، ومنها تقدر تشاركها.");
     return Response.json({ ok: true });
   }
 

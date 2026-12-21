@@ -44,7 +44,7 @@ export default function Terms() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/privacy" className="btn-secondary btn-sm">سياسة الخصوصية</Link>
-        <Link href="/about" className="btn-ghost btn-sm">عن الحملة</Link>
+        <Link href="/about" className="btn-ghost btn-sm">عن الاستطلاع</Link>
       </div>
     </article>
   );

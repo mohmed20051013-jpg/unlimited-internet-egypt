@@ -25,7 +25,7 @@ export async function notifyVoterOfCard(input: {
   const link = verifyUrl(input.token);
   const who = input.name?.trim() ? ` يا ${input.name.trim()}` : "";
   const rank = input.serial === null || input.serial === undefined ? "" : `\nترتيبك الحالي: #${input.serial}`;
-  const caption = `${input.testPrefix ?? ""}مبروك${who} 🎉\nمشاركتك في حملة «${SITE_NAME}» وصلت.${rank}\nبطاقتك: ${link}`;
+  const caption = `${input.testPrefix ?? ""}مبروك${who} 🎉\nمشاركتك في استطلاع «${SITE_NAME}» وصلت.${rank}\nبطاقتك: ${link}`;
 
   const form = new FormData();
   form.append("chat_id", input.chatId);

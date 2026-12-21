@@ -37,9 +37,9 @@ export default async function Home() {
       <section className="container-page grid items-center gap-10 pb-8 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-14 lg:pt-20">
         <div className="min-w-0 max-w-full">
           <p className="eyebrow">{HASHTAG}</p>
-          <h1 className="h1 mt-3">إنترنت غير محدود حق للجميع</h1>
+          <h1 className="h1 mt-3">نحو باقات إنترنت تلبي احتياجات المستخدمين في مصر</h1>
           <p className="lead mt-5 max-w-xl">
-            نجمع شهادات مستخدمي الإنترنت في مصر عن الباقات المحدودة: الباقة التي لا تكفي شهرًا كاملًا، وارتفاع تكلفة الباقات الإضافية، وعدم عدالة سعر الباقات. كل مشاركة تُضاف إلى سجل عام يمكن التحقق منه.
+            نستطلع آراء وتجارب مستخدمي الإنترنت في مصر حول ساعات الباقات الحالية ومعدلات الاستهلاك الشهري وتكلفة الباقات الإضافية، لتكوين مؤشر إحصائي يعكس احتياجات السوق. كل مشاركة تُضاف إلى سجل عام يمكن التحقق منه.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link href="/vote" className="btn-primary w-full sm:w-auto">شارك في الاستطلاع</Link>
